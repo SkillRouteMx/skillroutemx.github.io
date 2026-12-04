@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#253786">
+  <title>SkillRoute | Credenciales digitales verificables</title>
+  <meta name="description" content="Recibe, guarda y comparte tus insignias y constancias digitales verificables con SkillRoute.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SkillRoute">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:title" content="SkillRoute | Credenciales digitales verificables">
+  <meta property="og:description" content="Recibe, guarda y comparte tus insignias y constancias digitales verificables con SkillRoute.">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #F4F6FB; overflow: hidden; }
+    iframe { display: block; border: 0; width: 100%; height: 100vh; height: 100dvh; }
+    #carga { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+             font: 500 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #59617D; }
+  </style>
+</head>
+<body>
+  <div id="carga">Cargando SkillRoute…</div>
+  <iframe id="app" title="SkillRoute" allow="clipboard-write"
+    onload="if (this.getAttribute('src')) document.getElementById('carga').style.display='none'"></iframe>
+  <script>
+    (function () {
+      var EXEC = 'https://script.google.com/macros/s/AKfycbyi33dTUicHE6pEQZJ-yorg7EP3kFYN9UZG02ZLdZaj7bsF-UQWaD300eqpyT6QHFmnnQ/exec';
+      var p = new URLSearchParams(location.search);
+      var q = '';
+      var r = p.get('reclamar'), v = p.get('verificar') || p.get('folio'), s = p.get('p');
+      if (r) q = '?reclamar=' + encodeURIComponent(r.slice(0, 40));
+      else if (v) q = '?verificar=' + encodeURIComponent(v.slice(0, 40));
+      else if (s) q = '?p=' + encodeURIComponent(s.slice(0, 60));
+      document.getElementById('app').src = EXEC + q;
+    })();
+  </script>
+</body>
+</html>

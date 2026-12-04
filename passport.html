@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#253786">
+  <title>Passport del talento | SkillRoute</title>
+  <meta name="description" content="Credenciales verificadas de este talento, emitidas por instituciones en SkillRoute.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SkillRoute">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:title" content="Passport del talento | SkillRoute">
+  <meta property="og:description" content="Credenciales verificadas de este talento, emitidas por instituciones en SkillRoute.">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #F4F6FB; overflow: hidden; }
+    iframe { display: block; border: 0; width: 100%; height: 100vh; height: 100dvh; }
+    #carga { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+             font: 500 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #59617D; }
+  </style>
+</head>
+<body>
+  <div id="carga">Cargando Passport…</div>
+  <iframe id="app" title="Passport SkillRoute" allow="clipboard-write"
+    onload="if (this.getAttribute('src')) document.getElementById('carga').style.display='none'"></iframe>
+  <script>
+    (function () {
+      var EXEC = 'https://script.google.com/macros/s/AKfycbyi33dTUicHE6pEQZJ-yorg7EP3kFYN9UZG02ZLdZaj7bsF-UQWaD300eqpyT6QHFmnnQ/exec';
+      var p = new URLSearchParams(location.search);
+      var slug = (p.get('p') || '').slice(0, 60);
+      document.getElementById('app').src = EXEC + '?p=' + encodeURIComponent(slug);
+    })();
+  </script>
+</body>
+</html>
