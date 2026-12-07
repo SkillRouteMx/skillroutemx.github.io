@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillRoute</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root { --navy:#253786; --navy-d:#1A2766; --cyan:#14B5E1; --cyan-l:#E3F6FC; --cyan-d:#0E7FA0; --bg:#F4F6FB; --ink:#121A3A;
+            --mute:#59617D; --line:#E1E5EF; --soft:#EEF1F9; --ok:#0A6B45; --ok-l:#E8F5EE; --err:#B42318; --err-l:#FEF3F2; --warn:#B54708; --warn-l:#FFFAEB; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, Arial, sans-serif; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+    a { color: var(--navy); } a:hover { color: var(--navy-d); }
+    h1, h2, h3 { margin: 0; } .sg { font-family: 'Space Grotesk', Inter, sans-serif; }
+    .hidden { display: none !important; }
+    .muted { color: var(--mute); } .small { font-size: 13px; } .xs { font-size: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent;
+           font: 600 14px Inter, sans-serif; cursor: pointer; text-decoration: none; white-space: nowrap; }
+    .btn:disabled { opacity: .6; cursor: progress; }
+    .pri { background: var(--navy); color: #fff; } .pri:hover { background: var(--navy-d); color: #fff; }
+    .sec { background: #fff; border-color: #D5DAE6; color: var(--ink); } .sec:hover { background: var(--bg); color: var(--ink); }
+    .soft { background: var(--soft); color: var(--navy); } .soft:hover { background: #E1E6F5; }
+    .danger { background: #fff; border-color: #F3C7C2; color: var(--err); } .danger:hover { background: var(--err-l); }
+    .sm { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
+    .lnk { background: none; border: 0; padding: 0; color: var(--navy); font: 600 13px Inter, sans-serif; cursor: pointer; text-decoration: none; }
+    .lnk:hover { text-decoration: underline; } .lnk.rojo { color: var(--err); }
+    label.f { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+    .inp { width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid #D5DAE6; border-radius: 12px; font: 400 15px Inter, sans-serif; background: #fff; color: var(--ink); }
+    textarea.inp { padding: 12px 14px; min-height: 120px; resize: vertical; line-height: 1.45; }
+    .inp:focus, .btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--navy); white-space: nowrap; }
+    .chip.ok { background: var(--ok-l); color: var(--ok); } .chip.info { background: var(--cyan-l); color: #0B5F79; }
+    .chip.gris { background: #F1F2F6; color: #4A5272; } .chip.err { background: var(--err-l); color: var(--err); } .chip.warn { background: var(--warn-l); color: var(--warn); }
+    .grid { display: grid; gap: 16px; } .g-auto { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .between { justify-content: space-between; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .kpi span { font-size: 13px; color: var(--mute); } .kpi b { display: block; font: 700 32px 'Space Grotesk', sans-serif; margin: 8px 0 2px; }
+    .tabla-box { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .tabla-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #EEF0F6; vertical-align: top; }
+    th { font-size: 12px; font-weight: 600; color: var(--mute); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .barra { width: 90px; height: 6px; background: #EEF0F6; border-radius: 6px; overflow: hidden; display: inline-block; vertical-align: middle; }
+    .barra > span { display: block; height: 100%; background: var(--navy); }
+    .vacio { padding: 28px; text-align: center; color: var(--mute); font-size: 14px; }
+    #toast { position: fixed; right: 20px; bottom: 20px; z-index: 90; max-width: 380px; background: var(--ink); color: #fff; padding: 14px 18px; border-radius: 14px;
+             font-size: 14px; line-height: 1.4; box-shadow: 0 12px 30px -10px rgba(18,26,58,.5); }
+    #toast.err { background: #7A1A12; }
+    dialog { border: 0; border-radius: 20px; padding: 0; width: min(560px, calc(100% - 32px)); box-shadow: 0 30px 60px -20px rgba(18,26,58,.45); color: var(--ink); }
+    dialog.ancho { width: min(980px, calc(100% - 32px)); }
+    dialog::backdrop { background: rgba(18,26,58,.45); }
+    .modal-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; max-height: 85vh; overflow-y: auto; }
+    .modal-body img.prev { width: auto; max-width: 100%; max-height: 70vh; align-self: center; height: auto; border: 1px solid var(--line); border-radius: 12px; background: repeating-conic-gradient(#F1F2F6 0 25%, #fff 0 50%) 0 0 / 24px 24px; }
+    /* Login */
+    #view-login { min-height: 100vh; display: flex; flex-wrap: wrap; }
+    .lg-izq { flex: 1 1 440px; background: var(--navy); color: #fff; padding: 56px 64px; display: flex; flex-direction: column; gap: 36px; position: relative; overflow: hidden; }
+    .lg-izq h1 { font: 700 44px/1.08 'Space Grotesk', sans-serif; max-width: 480px; }
+    .lg-izq p { margin: 0; font-size: 17px; line-height: 1.55; color: #D6DCF5; max-width: 460px; }
+    .lg-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 480px; }
+    .lg-tres div { border-top: 2px solid var(--cyan); padding-top: 12px; font-size: 13px; color: #C3CBEE; } .lg-tres b { display: block; color: #fff; font-size: 15px; margin-bottom: 4px; }
+    .lg-der { flex: 1 1 440px; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+    .lg-caja { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 20px; }
+    .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: #E6EAF4; padding: 5px; border-radius: 14px; }
+    .tabs button { min-height: 42px; border: 0; border-radius: 10px; background: transparent; color: #4A5272; font: 600 14px Inter, sans-serif; cursor: pointer; }
+    .tabs button.on { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(18,26,58,.12); }
+    .aviso { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: var(--cyan-l); font-size: 14px; line-height: 1.45; }
+    .aviso.ok { background: var(--ok-l); color: #0A5A3A; }
+    /* Talento */
+    .t-top { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30; }
+    .t-top > div, .t-main { max-width: 1160px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+    .t-top > div { padding-top: 12px; padding-bottom: 12px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+    .t-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+    .t-nav button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: #3F4868; font: 500 14px Inter, sans-serif; cursor: pointer; }
+    .t-nav button.on { background: var(--soft); color: var(--navy); font-weight: 600; }
+    .t-main { padding-top: 28px; padding-bottom: 48px; display: flex; flex-direction: column; gap: 24px; }
+    .hero { background: var(--navy); color: #fff; border-radius: 22px; padding: 30px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+    .avatar { width: 88px; height: 88px; flex: none; border-radius: 50%; background: #fff; color: var(--navy); display: flex; align-items: center; justify-content: center;
+              font: 700 30px 'Space Grotesk', sans-serif; box-shadow: 0 0 0 4px var(--cyan); }
+    .hero h1 { font: 700 30px 'Space Grotesk', sans-serif; } .hero p { margin: 4px 0 0; color: #D6DCF5; font-size: 15px; }
+    .hero .stats { display: flex; gap: 28px; } .hero .stats b { display: block; font: 700 28px 'Space Grotesk', sans-serif; } .hero .stats span { font-size: 12px; color: #C3CBEE; }
+    .hero .btn.claro { background: #fff; color: var(--navy); } .hero .btn.trans { background: rgba(255,255,255,.12); color: #fff; }
+    .seg { display: flex; gap: 4px; background: #E6EAF4; padding: 4px; border-radius: 12px; }
+    .seg button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: #4A5272; font: 600 13px Inter, sans-serif; cursor: pointer; }
+    .seg button.on { background: #fff; color: var(--navy); }
+    .creds { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+    .cred { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .cred h3 { font-size: 16px; line-height: 1.35; } .cred .pie { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid #EEF0F6; font-size: 12px; }
+    .medalla { width: 68px; height: 68px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--cyan); display: flex; align-items: center; justify-content: center; }
+    .medalla img { width: 36px; height: auto; }
+    .mini { display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; cursor: zoom-in; }
+    .mini img { display: block; }
+    .mini.ins img { width: 104px; height: 104px; filter: drop-shadow(0 4px 8px rgba(18, 26, 58, .18)); }
+    .mini.con img { width: 150px; height: auto; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 12px rgba(18, 26, 58, .12); } .medalla.gris { background: #9AA1B8; box-shadow: 0 0 0 4px #fff, 0 0 0 7px #D5DAE6; }
+    /* Panel emisor / admin */
+    #view-panel { min-height: 100vh; display: flex; flex-wrap: wrap; }
+    .side { flex: 1 1 240px; max-width: 260px; background: #fff; border-right: 1px solid var(--line); padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .side .marca { padding: 0 8px; } .side .marca img { width: 150px; height: auto; display: block; }
+    .side .rol { margin: 4px 8px 16px; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--cyan-d); }
+    .side nav { display: flex; flex-direction: column; gap: 4px; }
+    .side nav button { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: #3F4868;
+                       font: 500 14px Inter, sans-serif; cursor: pointer; text-align: left; }
+    .side nav button:hover { background: var(--bg); } .side nav button.on { background: var(--navy); color: #fff; font-weight: 600; }
+    .side svg { flex: none; }
+    .side .pie-side { margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding-top: 18px; }
+    .creditos { background: var(--cyan-l); border-radius: 14px; padding: 14px; font-size: 13px; line-height: 1.45; }
+    .creditos .barra { width: 100%; background: #fff; margin: 8px 0 6px; height: 7px; }
+    .p-main { flex: 999 1 560px; min-width: 0; padding: 30px 36px 48px; display: flex; flex-direction: column; gap: 22px; max-width: 1180px; }
+    .p-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+    .p-head h1 { font: 700 28px 'Space Grotesk', sans-serif; }
+    .modo { display: flex; gap: 16px; align-items: flex-start; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; cursor: pointer; font: inherit; color: inherit; }
+    .modo:hover { border-color: var(--navy); } .modo.on { border-color: var(--navy); box-shadow: 0 0 0 2px var(--navy) inset; }
+    .ico-box { width: 48px; height: 48px; flex: none; border-radius: 12px; background: var(--cyan-l); display: flex; align-items: center; justify-content: center; }
+    .poster { width: 100%; max-width: 340px; border: 1px solid var(--line); border-radius: 14px; }
+    .sube { border: 1px dashed #C4CBDC; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .sube .mini { height: 72px; display: flex; align-items: center; justify-content: flex-start; }
+    footer.pie { text-align: center; font-size: 12px; color: var(--mute); padding: 18px; }
+    .dis-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+    .seg.wrap { flex-wrap: wrap; }
+    .pal { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pal button { display: flex; align-items: center; gap: 3px; padding: 7px 9px; border: 2px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; }
+    .pal button.on { border-color: var(--navy); box-shadow: 0 0 0 3px var(--soft); }
+    .pal i { display: block; width: 18px; height: 18px; border-radius: 50%; }
+    .colores { display: flex; flex-wrap: wrap; gap: 14px; }
+    .colores label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted, #59617D); }
+    .colores input[type=color] { width: 56px; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
+    .muestra { display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; min-height: 220px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: repeating-conic-gradient(#F1F2F6 0 25%, #fff 0 50%) 0 0 / 22px 22px; }
+    .muestra img { max-width: 100%; max-height: 420px; width: auto; height: auto; }
+    @media (max-width: 900px) { .dis-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) {
+      .lg-izq { padding: 36px 28px; } .lg-izq h1 { font-size: 34px; } .lg-tres { grid-template-columns: 1fr; }
+      .side { max-width: none; flex-basis: 100%; border-right: 0; border-bottom: 1px solid var(--line); }
+      .side nav { flex-direction: row; flex-wrap: wrap; } .side .pie-side { margin-top: 10px; }
+      .p-main { padding: 22px 16px 40px; } .hero .stats { gap: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+  <dialog id="modal"><div class="modal-body" id="modal-body"></div></dialog>
+
+  <!-- ===================== ENTRADA ===================== -->
+  <div id="view-login">
+    <section class="lg-izq">
+      <img id="lg-logo" alt="SkillRoute" style="width: 190px; height: auto; min-height: 40px">
+      <div style="display: flex; flex-direction: column; gap: 18px; margin-top: auto">
+        <span class="xs" style="font-weight: 600; letter-spacing: .14em; color: #8FDDF3">CREDENCIALES DIGITALES VERIFICABLES</span>
+        <h1>Tu aprendizaje, convertido en prueba irrefutable.</h1>
+        <p>Emite insignias y constancias infalsificables. Guárdalas en tu Passport y compártelas con un clic.</p>
+      </div>
+      <div class="lg-tres" style="margin-bottom: auto">
+        <div><b>Emite</b>QR o CSV, en minutos</div>
+        <div><b>Guarda</b>Todo en tu Passport</div>
+        <div><b>Verifica</b>Con folio o QR, al instante</div>
+      </div>
+    </section>
+    <section class="lg-der">
+      <div class="lg-caja">
+        <div>
+          <h2 id="lg-titulo" class="sg" style="font-size: 30px">Bienvenido</h2>
+          <p id="lg-sub" class="muted" style="margin: 6px 0 0; font-size: 15px">Elige cómo quieres entrar.</p>
+        </div>
+        <div id="lg-reclamo" class="aviso hidden"></div>
+        <div id="lg-tabs" class="tabs" role="tablist">
+          <button id="tab-talento" role="tab" class="on" onclick="setTab('talento')">Soy talento</button>
+          <button id="tab-emisor" role="tab" onclick="setTab('emisor')">Soy emisor</button>
+        </div>
+        <div class="card stack" style="padding: 26px">
+          <p id="lg-explica" class="small muted" style="margin: 0; line-height: 1.5"></p>
+          <label class="f"><span id="lg-usuario-label">WhatsApp (10 dígitos)</span>
+            <input id="lg-usuario" class="inp" autocomplete="username"></label>
+          <label class="f">NIP (4 a 6 números)
+            <input id="lg-nip" class="inp" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••"></label>
+          <div id="lg-nuevo" class="stack hidden">
+            <p id="lg-nuevo-msg" class="small" style="margin: 0; color: var(--navy); font-weight: 600"></p>
+            <label class="f">Confirma tu NIP
+              <input id="lg-nip2" class="inp" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="••••"></label>
+            <label id="lg-nombre-box" class="f">Nombre completo (así aparecerá en tus credenciales)
+              <input id="lg-nombre" class="inp" maxlength="100" autocomplete="name" placeholder="Ej. Mariana López Ortega"></label>
+            <label class="small muted" style="display: flex; gap: 8px; align-items: flex-start; line-height: 1.45">
+              <input id="lg-privacidad" type="checkbox" style="margin-top: 3px">
+              <span>Leí y acepto el <a id="lg-aviso" href="#" target="_blank" rel="noopener">aviso de privacidad</a>. <span id="lg-publico-nota">Tu Passport público mostrará tu nombre y tus credenciales; puedes ocultarlo en tu perfil.</span></span>
+            </label>
+          </div>
+          <button id="lg-btn" class="btn pri" onclick="login()">Entrar</button>
+          <p id="lg-ayuda" class="xs muted" style="margin: 0; text-align: center">¿Primera vez? Escribe tus datos y crea tu NIP.</p>
+        </div>
+        <a id="lg-verificar" class="aviso" href="#" target="_blank" rel="noopener" style="text-decoration: none; color: var(--ink)">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#253786" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"></path><path d="m9 12 2 2 4-4"></path></svg>
+          <span><b>¿Recibiste una credencial?</b><br><span class="muted">Verifica su autenticidad con el folio o el QR.</span></span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== PASSPORT (TALENTO) ===================== -->
+  <div id="view-talento" class="hidden">
+    <header class="t-top">
+      <div>
+        <div class="row" style="gap: 14px">
+          <img class="logo-sr" alt="SkillRoute" style="width: 140px; height: auto">
+          <span class="chip info" style="letter-spacing: .1em; font-size: 11px">PASSPORT</span>
+        </div>
+        <nav class="t-nav" aria-label="Menú del Passport">
+          <button data-tsec="creds" onclick="tGo('creds')">Mis credenciales</button>
+          <button data-tsec="reclamar" onclick="tGo('reclamar')">Reclamar</button>
+          <button data-tsec="perfil" onclick="tGo('perfil')">Perfil</button>
+        </nav>
+        <div class="row">
+          <span id="t-ini" class="avatar" style="width: 38px; height: 38px; font-size: 14px; box-shadow: none; background: var(--navy); color: #fff"></span>
+          <span class="small" style="line-height: 1.3"><b id="t-nombre-top"></b><br><button class="lnk" onclick="logout()">Cerrar sesión</button></span>
+        </div>
+      </div>
+    </header>
+    <main class="t-main" id="t-main"></main>
+    <footer class="pie">SkillRoute · Credenciales digitales verificables · <a class="aviso-link" href="#" target="_blank" rel="noopener">Aviso de privacidad</a></footer>
+  </div>
+
+  <!-- ===================== PANEL (EMISOR / ADMIN) ===================== -->
+  <div id="view-panel" class="hidden">
+    <aside class="side">
+      <div class="marca"><img class="logo-sr" alt="SkillRoute"></div>
+      <span id="p-rol" class="rol"></span>
+      <nav id="p-nav" aria-label="Menú"></nav>
+      <div class="pie-side">
+        <div id="p-creditos"></div>
+        <div class="small" style="padding: 0 8px; line-height: 1.4"><b id="p-quien"></b><br><span id="p-correo" class="muted xs"></span></div>
+        <button class="btn sec sm" onclick="logout()">Cerrar sesión</button>
+      </div>
+    </aside>
+    <main class="p-main" id="p-main"></main>
+  </div>
+
+  <script>
+    /* ===================== NÚCLEO ===================== */
+    const MODO_ADMIN = String('<?!= modoAdmin ?>') === 'true';
+    let RECLAMAR = String('<?!= reclamar ?>');
+    const MINUTOS_INACTIVIDAD = 20;
+    const S = { usuario: '', nip: '', rol: 'talento', sec: '' };
+    let DATA = null, MARCA = null, TAB = 'talento', EXTRA = {};
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = n => Number(n || 0).toLocaleString('es-MX', { maximumFractionDigits: 1 });
+    const pct = (a, b) => b ? Math.round(a * 1000 / b) / 10 : 0;
+
+    function run(fn, ...args) {
+      return new Promise((resolve, reject) => {
+        if (typeof google === 'undefined' || !google.script || !google.script.run) { reject(new Error('Abre esta página desde la aplicación web.')); return; }
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args);
+      });
+    }
+    function call(fn, ...args) {
+      return run(fn, S.usuario, S.nip, ...args).catch(err => {
+        const msg = (err && err.message) || String(err);
+        if (/sesión no es válida|Demasiados intentos|está pausada/.test(msg)) logout(msg); else toast(msg, true);
+        throw err;
+      });
+    }
+    let toastTimer = null;
+    function toast(msg, isError) {
+      const t = $('toast'); t.textContent = msg; t.className = isError ? 'err' : '';
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), isError ? 6000 : 3500);
+    }
+    function busy(btn, on, texto) {
+      if (!btn) return;
+      if (on) { btn.dataset.txt = btn.innerHTML; btn.disabled = true; if (texto) btn.textContent = texto; }
+      else { btn.disabled = false; if (btn.dataset.txt) btn.innerHTML = btn.dataset.txt; }
+    }
+    function abrirModal(html, ancho) {
+      $('modal-body').innerHTML = html; $('modal').className = ancho ? 'ancho' : '';
+      if (!$('modal').open) $('modal').showModal();
+    }
+    function cerrarModal() { if ($('modal').open) $('modal').close(); }
+    function copiar(texto, msg) {
+      const ok = () => toast(msg || 'Copiado.');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok).catch(() => copiaManual(texto, ok));
+      else copiaManual(texto, ok);
+    }
+    function copiaManual(texto, ok) {
+      const ta = document.createElement('textarea'); ta.value = texto; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); ok(); } catch (e) { toast('No se pudo copiar. Selecciona el texto y cópialo.', true); }
+      ta.remove();
+    }
+    function descargarBlob(blob, nombre) {
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+    function iniciales(nombre) { return String(nombre || '').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p.charAt(0).toUpperCase()).join('') || 'SR'; }
+    const ICO = {
+      dash: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>',
+      medalla: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"></circle><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"></path></svg>',
+      mas: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"></path></svg>',
+      lista: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M8 13h8M8 17h5"></path></svg>',
+      marca: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="m21 16-5-5-9 9"></path></svg>',
+      inst: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"></path></svg>',
+      gente: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"></circle><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"></path></svg>',
+      reloj: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>',
+      qr: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#253786" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path></svg>',
+      csv: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#253786" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M8 13h8M8 17h5"></path></svg>',
+      escudo: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"></path><path d="m9 12 2 2 4-4"></path></svg>'
+    };
+
+    /* ===================== ENTRADA Y SESIÓN ===================== */
+    function setTab(rol) {
+      TAB = rol;
+      $('tab-talento').classList.toggle('on', rol === 'talento');
+      $('tab-emisor').classList.toggle('on', rol === 'emisor');
+      const t = rol === 'talento';
+      $('lg-usuario-label').textContent = t ? 'WhatsApp (10 dígitos)' : 'Correo';
+      $('lg-usuario').type = t ? 'tel' : 'email';
+      $('lg-usuario').inputMode = t ? 'numeric' : 'email';
+      $('lg-usuario').placeholder = t ? '777 123 4567' : (MODO_ADMIN ? 'correo del administrador' : 'coordinacion@institucion.mx');
+      $('lg-explica').innerHTML = MODO_ADMIN ? 'Panel del <b>administrador</b> de SkillRoute.'
+        : t ? 'Entra a tu <b style="color: var(--navy)">Passport</b> para ver, descargar y compartir tus credenciales.'
+            : 'Entra al panel <b style="color: var(--navy)">Badge</b> de tu institución para emitir y dar seguimiento.';
+      $('lg-ayuda').textContent = t ? '¿Primera vez? Escribe tu WhatsApp y crea tu NIP.' : MODO_ADMIN ? 'La primera vez crearás tu NIP.'
+        : '¿Tu institución aún no emite? Escribe a ' + ((MARCA && MARCA.contacto) || 'SkillRoute') + ' para una prueba piloto.';
+      $('lg-publico-nota').classList.toggle('hidden', !t);
+      resetNuevo();
+    }
+    function resetNuevo() {
+      $('lg-nuevo').classList.add('hidden'); $('lg-nip2').value = ''; $('lg-btn').textContent = 'Entrar';
+    }
+    function login() {
+      const rol = MODO_ADMIN ? 'admin' : TAB;
+      let usuario = $('lg-usuario').value.trim();
+      const nip = $('lg-nip').value.trim(), nuevo = !$('lg-nuevo').classList.contains('hidden');
+      if (rol === 'talento') {
+        usuario = usuario.replace(/\D/g, '');
+        if (usuario.length === 12 && usuario.indexOf('52') === 0) usuario = usuario.slice(2);
+        if (!/^\d{10}$/.test(usuario)) { toast('Escribe tu WhatsApp a 10 dígitos, sin +52.', true); return; }
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(usuario)) { toast('Escribe un correo válido.', true); return; }
+      if (!/^\d{4,6}$/.test(nip)) { toast('El NIP debe tener de 4 a 6 números.', true); return; }
+      const datos = { rol, usuario, nip };
+      if (nuevo) {
+        datos.confirmacion = $('lg-nip2').value.trim();
+        datos.nombre = $('lg-nombre').value.trim();
+        datos.privacidad = $('lg-privacidad').checked;
+        if (!datos.confirmacion) { toast('Confirma tu NIP.', true); return; }
+        if (!datos.privacidad) { toast('Acepta el aviso de privacidad para continuar.', true); return; }
+      }
+      const btn = $('lg-btn'); busy(btn, true, 'Verificando…');
+      run('iniciarSesion', datos).then(res => {
+        busy(btn, false);
+        if (res.crearNip) {
+          $('lg-nuevo').classList.remove('hidden');
+          $('lg-nombre-box').classList.toggle('hidden', !res.pideNombre);
+          $('lg-nuevo-msg').textContent = 'Es tu primera vez: confirma el NIP que acabas de escribir y guárdalo bien.';
+          $('lg-btn').textContent = 'Crear NIP y entrar'; $('lg-nip2').focus(); return;
+        }
+        Object.assign(S, { usuario: res.usuario, nip, rol: res.rol });
+        DATA = res.datos; EXTRA = {};
+        $('lg-nip').value = ''; resetNuevo(); resetInactividad();
+        if (res.rol === 'talento') entrarTalento(res); else entrarPanel(res);
+      }).catch(err => { busy(btn, false); toast((err && err.message) || String(err), true); });
+    }
+    function logout(motivo) {
+      Object.assign(S, { usuario: '', nip: '', rol: 'talento', sec: '' }); DATA = null; EXTRA = {}; MINI = { img: {}, datos: {}, cargando: false };
+      cerrarModal();
+      ['view-talento', 'view-panel'].forEach(v => $(v).classList.add('hidden'));
+      $('view-login').classList.remove('hidden'); $('t-main').innerHTML = ''; $('p-main').innerHTML = '';
+      if (motivo) toast(motivo, true);
+    }
+    let inactividad = null;
+    function resetInactividad() {
+      clearTimeout(inactividad);
+      if (S.nip) inactividad = setTimeout(() => logout('Tu sesión se cerró tras ' + MINUTOS_INACTIVIDAD + ' minutos sin actividad.'), MINUTOS_INACTIVIDAD * 60000);
+    }
+    ['click', 'keydown', 'input'].forEach(ev => document.addEventListener(ev, resetInactividad, true));
+
+    /* ===================== PASSPORT (TALENTO) ===================== */
+    let FILTRO = 'Todas';
+    function entrarTalento(res) {
+      $('view-login').classList.add('hidden'); $('view-talento').classList.remove('hidden');
+      pintarTalentoTop();
+      tGo('creds');
+      if (RECLAMAR) { const tk = RECLAMAR; RECLAMAR = ''; reclamarCodigo(tk); }
+    }
+    function pintarTalentoTop() {
+      const p = DATA.perfil;
+      $('t-nombre-top').textContent = p.nombre || S.usuario;
+      $('t-ini').textContent = iniciales(p.nombre);
+    }
+    function tGo(sec) {
+      S.sec = sec;
+      document.querySelectorAll('[data-tsec]').forEach(b => b.classList.toggle('on', b.dataset.tsec === sec));
+      if (sec === 'creds') renderCreds();
+      if (sec === 'reclamar') renderReclamar();
+      if (sec === 'perfil') renderPerfil();
+      window.scrollTo(0, 0);
+    }
+    function renderCreds(sinCarga) {
+      const p = DATA.perfil, st = DATA.stats, todas = DATA.credenciales;
+      const lista = todas.filter(c => FILTRO === 'Todas' || c.doc + 's' === FILTRO);
+      const seg = ['Todas', 'Constancias', 'Insignias'].map(f => {
+        const n = f === 'Todas' ? todas.length : todas.filter(c => c.doc + 's' === f).length;
+        return '<button class="' + (FILTRO === f ? 'on' : '') + '" onclick="FILTRO=\'' + f + '\';renderCreds()">' + f + ' · ' + n + '</button>';
+      }).join('');
+      $('t-main').innerHTML =
+        '<section class="hero"><span class="avatar">' + esc(iniciales(p.nombre)) + '</span>' +
+        '<div style="flex: 1 1 300px"><h1>' + esc(p.nombre || 'Mi Passport') + '</h1><p>' + esc([p.ocupacion, p.ciudad].filter(Boolean).join(' · ') || 'Completa tu perfil para presentarte mejor.') + '</p>' +
+        (p.publico === 'Sí' && p.enlacePublico ? '<p class="small" style="color: #B9C2EA; word-break: break-all">' + esc(p.enlacePublico) + '</p>' : '<p class="small" style="color: #B9C2EA">Tu Passport público está oculto.</p>') + '</div>' +
+        '<div class="stats"><div><b>' + fmt(st.total) + '</b><span>Credenciales</span></div><div><b>' + fmt(st.horas) + ' h</b><span>De formación</span></div><div><b>' + fmt(st.emisores) + '</b><span>Emisores</span></div></div>' +
+        (p.publico === 'Sí' && p.enlacePublico ? '<div class="row" style="flex-basis: 100%">' +
+          '<a class="btn claro" target="_blank" rel="noopener" href="' + esc(p.compartirLinkedin) + '">Compartir en LinkedIn</a>' +
+          '<a class="btn trans" target="_blank" rel="noopener" href="' + esc(p.compartirWhatsapp) + '">Enviar por WhatsApp</a>' +
+          '<button class="btn trans" onclick="copiar(DATA.perfil.enlacePublico, \'Enlace de tu Passport copiado.\')">Copiar enlace público</button>' +
+          '<a class="btn trans" target="_blank" rel="noopener" href="' + esc(p.enlacePublico) + '">Ver como lo ven otros</a></div>' : '') +
+        '</section>' +
+        '<div class="row between"><h2 class="sg" style="font-size: 22px">Mis credenciales</h2><div class="seg" role="tablist">' + seg + '</div></div>' +
+        (lista.length ? '<div class="creds">' + lista.map(tarjetaCred).join('') + '</div>'
+          : '<div class="card vacio">' + (todas.length ? 'No hay credenciales en este filtro.' :
+             'Aún no tienes credenciales. Cuando una institución te envíe un enlace o escanees un QR, aparecerán aquí.<br><br><button class="btn pri" onclick="tGo(\'reclamar\')">Tengo un código</button>') + '</div>');
+      if (!sinCarga) cargarMiniaturas();
+    }
+    /* Miniaturas del Passport: se dibujan en el navegador con los mismos datos de la descarga y se guardan en memoria. */
+    let MINI = { img: {}, datos: {}, cargando: false };
+    async function cargarMiniaturas() {
+      const faltan = (DATA.credenciales || []).filter(c => !c.revocada && !MINI.img[c.folio]);
+      if (!faltan.length || MINI.cargando) return;
+      MINI.cargando = true;
+      try {
+        const res = await call('miniaturas');
+        for (const d of res.docs) {
+          if (MINI.img[d.folio]) continue;
+          const r = res.recursos[d.clave] || {};
+          const cv = await dibujarDocumento(d, r);
+          const w = d.insignia ? 208 : 300, h = Math.round(w * cv.height / cv.width);
+          const mc = document.createElement('canvas'); mc.width = w; mc.height = h;
+          const mx = mc.getContext('2d'); mx.imageSmoothingQuality = 'high'; mx.drawImage(cv, 0, 0, w, h);
+          MINI.img[d.folio] = mc.toDataURL(d.insignia ? 'image/png' : 'image/jpeg', 0.85);
+          MINI.datos[d.folio] = { d, r };
+          await new Promise(ok => setTimeout(ok, 0));
+        }
+      } catch (err) {} finally { MINI.cargando = false; }
+      if (S.rol === 'talento' && S.sec === 'creds' && $('t-main') && Object.keys(MINI.img).length) renderCreds(true);
+    }
+    function verMiniatura(folio) { const x = MINI.datos[folio]; if (x) mostrarDocumento(x.d, x.r); }
+    function tarjetaCred(c) {
+      const img = MARCA ? '<img alt="" src="' + MARCA.simboloBlanco + '">' : '';
+      const m = !c.revocada && MINI.img[c.folio];
+      const visual = m ? '<button class="mini ' + (c.doc === 'Insignia' ? 'ins' : 'con') + '" title="Ver en grande" aria-label="Ver ' + esc(c.doc.toLowerCase()) + ' en grande" onclick="verMiniatura(\'' + esc(c.folio) + '\')"><img alt="" src="' + m + '"></button>'
+        : '<span class="medalla' + (c.revocada ? ' gris' : '') + '">' + img + '</span>';
+      return '<article class="cred"><div class="row between" style="align-items: flex-start">' + visual +
+        '<span class="chip">' + esc(c.doc) + '</span></div>' +
+        '<div><h3>' + esc(c.titulo) + '</h3><p class="small muted" style="margin: 4px 0 0">' + esc(c.institucion) + '</p></div>' +
+        '<div class="pie"><span class="muted">' + esc(c.fecha) + '</span>' +
+        (c.revocada ? '<span style="color: var(--err); font-weight: 600">Revocada</span>' : '<span class="row" style="gap: 5px; flex-wrap: nowrap; white-space: nowrap; color: var(--ok); font-weight: 600">' + ICO.escudo + 'Verificada</span>') + '</div>' +
+        (c.revocada ? '<p class="xs" style="margin: 0; color: var(--err)">' + esc(c.motivo || 'El emisor revocó esta credencial.') + '</p>' :
+        '<div class="row" style="gap: 8px"><button class="btn sec sm" style="flex: 1" onclick="descargar(\'' + esc(c.folio) + '\', this)">Descargar</button>' +
+        '<button class="btn soft sm" style="flex: 1" onclick="compartir(\'' + esc(c.folio) + '\')">Compartir</button></div>') + '</article>';
+    }
+    function credPorFolio(folio) { return DATA.credenciales.find(c => c.folio === folio); }
+    function compartir(folio) {
+      const c = credPorFolio(folio); if (!c) return;
+      abrirModal('<h2 class="sg" style="font-size: 22px">Comparte tu logro</h2><p class="small muted" style="margin: 0">' + esc(c.titulo) + ' · ' + esc(c.institucion) + '</p>' +
+        '<div class="grid" style="grid-template-columns: 1fr 1fr">' +
+        '<a class="btn pri" target="_blank" rel="noopener" href="' + esc(c.linkedinPerfil) + '">Agregar a mi perfil de LinkedIn</a>' +
+        '<a class="btn sec" target="_blank" rel="noopener" href="' + esc(c.linkedinPublicar) + '">Publicar en LinkedIn</a>' +
+        '<a class="btn sec" target="_blank" rel="noopener" href="' + esc(c.whatsapp) + '">Enviar por WhatsApp</a>' +
+        '<a class="btn sec" target="_blank" rel="noopener" href="' + esc(c.facebook) + '">Compartir en Facebook</a></div>' +
+        '<label class="f">Enlace de verificación<input class="inp" readonly value="' + esc(c.verificar) + '" onclick="this.select()"></label>' +
+        '<div class="row between"><span class="xs muted">Folio <b>' + esc(c.folio) + '</b></span><div class="row">' +
+        '<button class="btn soft sm" onclick="copiar(\'' + esc(c.verificar) + '\', \'Enlace copiado.\')">Copiar enlace</button>' +
+        '<a class="btn sec sm" target="_blank" rel="noopener" href="' + esc(c.verificar) + '">Ver verificación</a>' +
+        '<button class="btn sec sm" onclick="cerrarModal()">Cerrar</button></div></div>');
+    }
+    async function descargar(folio, btn) {
+      busy(btn, true, 'Preparando…');
+      try {
+        const res = await call('documento', folio);
+        const f = await archivoDocumento(res.doc, res.recursos);
+        descargarBlob(f.blob, res.doc.archivo);
+        const c = credPorFolio(folio);
+        if (c && !c.archivada) call('guardarArchivo', folio, f.base64).then(() => { c.archivada = true; }).catch(() => {});
+      } catch (err) { if (err && err.message && !/sesión/.test(err.message)) toast(err.message, true); }
+      finally { busy(btn, false); }
+    }
+    function renderReclamar() {
+      $('t-main').innerHTML = '<div class="card stack" style="max-width: 620px">' +
+        '<h2 class="sg" style="font-size: 22px">Reclama una credencial</h2>' +
+        '<p class="small muted" style="margin: 0; line-height: 1.5">Si escaneaste un QR o te enviaron un enlace por WhatsApp, ábrelo y entrarás directo. También puedes pegar aquí el enlace completo o el código.</p>' +
+        '<label class="f">Enlace o código<input id="r-codigo" class="inp" placeholder="Ej. C1A2B3C4D5 o el enlace completo"></label>' +
+        '<div class="row"><button class="btn pri" onclick="reclamarCodigo($(\'r-codigo\').value, this)">Agregar a mi Passport</button></div></div>';
+      $('r-codigo').addEventListener('keydown', e => { if (e.key === 'Enter') reclamarCodigo($('r-codigo').value); });
+    }
+    function reclamarCodigo(codigo, btn) {
+      if (!String(codigo || '').trim()) { toast('Pega el enlace o el código.', true); return; }
+      busy(btn, true, 'Agregando…');
+      call('reclamar', codigo).then(res => {
+        busy(btn, false);
+        DATA = res.datos; pintarTalentoTop(); FILTRO = 'Todas'; tGo('creds');
+        abrirModal('<div class="aviso ok" style="font-size: 15px">' + ICO.escudo + '<span><b>' + (res.nueva ? '¡Listo!' : 'Ya la tenías') + '</b><br>' + esc(res.mensaje) + '</span></div>' +
+          '<div class="row"><button class="btn pri" onclick="cerrarModal();descargar(\'' + esc(res.folio) + '\', null)">Descargarla</button>' +
+          '<button class="btn sec" onclick="cerrarModal();compartir(\'' + esc(res.folio) + '\')">Compartir</button>' +
+          '<button class="btn sec" onclick="cerrarModal()">Cerrar</button></div>');
+      }).catch(() => busy(btn, false));
+    }
+    function renderPerfil() {
+      const p = DATA.perfil;
+      $('t-main').innerHTML = '<div class="card stack" style="max-width: 720px">' +
+        '<h2 class="sg" style="font-size: 22px">Mi perfil</h2>' +
+        '<div class="grid g2">' +
+        '<label class="f">Nombre completo<input id="pf-nombre" class="inp" maxlength="100" value="' + esc(p.nombre) + '"></label>' +
+        '<label class="f">WhatsApp<input class="inp" readonly value="' + esc(S.usuario) + '" style="background: var(--bg); color: var(--mute)"></label>' +
+        '<label class="f">Ocupación<input id="pf-ocupacion" class="inp" maxlength="80" value="' + esc(p.ocupacion) + '" placeholder="Ej. Especialista en marketing digital"></label>' +
+        '<label class="f">Ciudad<input id="pf-ciudad" class="inp" maxlength="80" value="' + esc(p.ciudad) + '" placeholder="Ej. Cuernavaca, Morelos"></label></div>' +
+        '<label class="f">Perfil de LinkedIn (opcional)<input id="pf-linkedin" class="inp" maxlength="200" value="' + esc(p.linkedin) + '" placeholder="Enlace completo de tu perfil"></label>' +
+        '<label class="small" style="display: flex; gap: 10px; align-items: flex-start; line-height: 1.45"><input id="pf-publico" type="checkbox" ' + (p.publico === 'Sí' ? 'checked' : '') + ' style="margin-top: 3px">' +
+        '<span><b>Passport público.</b> Cualquier persona con tu enlace verá tu nombre, ocupación, ciudad y credenciales vigentes. Nunca se muestra tu WhatsApp.</span></label>' +
+        '<p class="xs muted" style="margin: 0">El nombre de cada credencial lo define la institución que la emitió. Si tiene un error, pídele que la corrija.</p>' +
+        '<div class="row"><button class="btn pri" onclick="guardarMiPerfil(this)">Guardar perfil</button></div></div>';
+    }
+    function guardarMiPerfil(btn) {
+      const p = { nombre: $('pf-nombre').value.trim(), ocupacion: $('pf-ocupacion').value.trim(), ciudad: $('pf-ciudad').value.trim(),
+                  linkedin: $('pf-linkedin').value.trim(), publico: $('pf-publico').checked };
+      busy(btn, true, 'Guardando…');
+      call('guardarPerfil', p).then(res => { busy(btn, false); DATA = res.datos; pintarTalentoTop(); toast('Perfil guardado.'); }).catch(() => busy(btn, false));
+    }
+
+    /* ===================== PANEL COMÚN (EMISOR / ADMIN) ===================== */
+    const NAV = {
+      emisor: [['dash', 'Dashboard', ICO.dash], ['emisiones', 'Emisiones', ICO.medalla], ['nueva', 'Nueva emisión', ICO.mas],
+               ['credenciales', 'Credenciales', ICO.lista], ['marca', 'Marca y plantillas', ICO.marca]],
+      admin: [['dash', 'Dashboard', ICO.dash], ['emisores', 'Instituciones', ICO.inst], ['credenciales', 'Credenciales', ICO.lista],
+              ['talento', 'Talento', ICO.gente], ['historial', 'Historial', ICO.reloj]]
+    };
+    function entrarPanel(res) {
+      $('view-login').classList.add('hidden'); $('view-panel').classList.remove('hidden');
+      $('p-rol').textContent = res.rol === 'admin' ? 'ADMINISTRACIÓN' : 'BADGE · EMISOR';
+      $('p-quien').textContent = res.rol === 'admin' ? 'Administrador' : res.nombre;
+      $('p-correo').textContent = S.usuario;
+      $('p-nav').innerHTML = NAV[res.rol].map(n => '<button data-psec="' + n[0] + '" onclick="pGo(\'' + n[0] + '\')">' + n[2] + esc(n[1]) + '</button>').join('');
+      pGo('dash');
+    }
+    function pGo(sec, arg) {
+      S.sec = sec;
+      document.querySelectorAll('[data-psec]').forEach(b => b.classList.toggle('on', b.dataset.psec === sec || (sec === 'detalle' && b.dataset.psec === 'emisiones')));
+      pintarCreditos();
+      const R = S.rol === 'admin'
+        ? { dash: aDash, emisores: aEmisores, credenciales: () => vistaCredenciales('admin'), talento: aTalento, historial: aHistorial }
+        : { dash: eDash, emisiones: eEmisiones, nueva: eNueva, detalle: eDetalle, credenciales: () => vistaCredenciales('emisor'), marca: eMarca };
+      (R[sec] || R.dash)(arg);
+      window.scrollTo(0, 0);
+    }
+    function pintarCreditos() {
+      if (S.rol !== 'emisor' || !DATA) { $('p-creditos').innerHTML = ''; return; }
+      const e = DATA.emisor, usado = e.creditos ? Math.min(100, Math.round(e.usados * 100 / e.creditos)) : 100;
+      $('p-creditos').innerHTML = '<div class="creditos"><b>Créditos</b><div class="barra"><span style="width: ' + usado + '%"></span></div>' +
+        '<span>' + fmt(e.usados) + ' usados de ' + fmt(e.creditos) + '<br><b>' + fmt(e.disponibles) + ' disponibles</b></span></div>';
+    }
+    function cabecera(titulo, sub, acciones) {
+      return '<header class="p-head"><div>' + (sub ? '<p class="small muted" style="margin: 0 0 4px">' + sub + '</p>' : '') + '<h1>' + titulo + '</h1></div>' +
+        (acciones ? '<div class="row">' + acciones + '</div>' : '') + '</header>';
+    }
+    function kpi(t, v, nota, color) {
+      return '<div class="card kpi"><span>' + t + '</span><b' + (color ? ' style="color: ' + color + '"' : '') + '>' + v + '</b>' + (nota ? '<span class="xs">' + nota + '</span>' : '') + '</div>';
+    }
+    function chipEstado(e) {
+      const m = { 'Reclamada': 'ok', 'Activa': 'ok', 'Activo': 'ok', 'Abierta': 'info', 'Pendiente': 'warn', 'Cerrada': 'gris', 'Pausado': 'gris', 'Revocada': 'err' };
+      return '<span class="chip ' + (m[e] || '') + '">' + esc(e) + '</span>';
+    }
+    function barra(a, b) { const p = pct(a, b); return '<span class="row" style="gap: 8px; flex-wrap: nowrap"><span class="barra"><span style="width: ' + Math.min(100, p) + '%"></span></span>' + fmt(p) + ' %</span>'; }
+
+    /* ===================== EMISOR ===================== */
+    function recargarEmisor() { return call('emisorPanel').then(res => { DATA = res.datos; pintarCreditos(); return res; }); }
+    function eDash() {
+      const k = DATA.kpis, e = DATA.emisor;
+      const avisos = [];
+      if (!e.tieneLogo) avisos.push('Sube el logo de tu institución para que aparezca en tus credenciales.');
+      if (!e.firmante) avisos.push('Escribe el nombre y cargo de quien firma las constancias.');
+      $('p-main').innerHTML = cabecera('Dashboard', esc(e.nombre), '<button class="btn pri" onclick="pGo(\'nueva\')">' + ICO.mas + 'Nueva emisión</button>') +
+        (avisos.length ? '<div class="aviso">' + ICO.escudo + '<span>' + avisos.map(esc).join('<br>') + ' <button class="lnk" onclick="pGo(\'marca\')">Ir a Marca y plantillas →</button></span></div>' : '') +
+        '<div class="grid g-auto">' + kpi('Credenciales emitidas', fmt(k.emitidas), fmt(k.revocadas) + ' revocadas') + kpi('Tasa de reclamo', fmt(k.tasa) + ' %', fmt(k.reclamadas) + ' en Passports') +
+        kpi('Verificaciones', fmt(k.verificaciones), 'Consultas del folio') + kpi('Créditos disponibles', fmt(e.disponibles), 'de ' + fmt(e.creditos) + ' asignados') + '</div>' +
+        '<div class="grid g2">' + tarjetaModo('QR', 'Modalidad A · QR dinámico', 'La misma credencial para todos los asistentes. Proyecta el QR y cada persona la reclama en su Passport. Se usa un crédito por reclamo.', 'Ideal para eventos y pláticas →') +
+        tarjetaModo('CSV', 'Modalidad B · CSV nominativo', 'Sube tu lista con nombre y WhatsApp y genera una credencial única por persona, con folio y QR de validación.', 'Ideal para cursos y diplomados →') + '</div>' +
+        tablaEmisiones(DATA.emisiones.slice(0, 6), 'Emisiones recientes');
+    }
+    function tarjetaModo(m, t, d, cta, on) {
+      return '<button class="modo' + (on ? ' on' : '') + '" onclick="' + (S.sec === 'nueva' ? 'setModalidad(\'' + m + '\')' : 'pGo(\'nueva\', \'' + m + '\')') + '"><span class="ico-box">' + ICO[m.toLowerCase()] + '</span>' +
+        '<span><b style="font-size: 16px">' + t + '</b><br><span class="small muted" style="line-height: 1.5">' + d + '</span>' + (cta ? '<br><span class="small" style="font-weight: 600; color: var(--navy)">' + cta + '</span>' : '') + '</span></button>';
+    }
+    function tablaEmisiones(lista, titulo) {
+      return '<section class="tabla-box"><div class="row between" style="padding: 16px 18px"><h2 style="font-size: 17px">' + titulo + '</h2>' +
+        (S.sec === 'dash' && DATA.emisiones.length > 6 ? '<button class="lnk" onclick="pGo(\'emisiones\')">Ver todas →</button>' : '') + '</div>' +
+        (lista.length ? '<div class="tabla-scroll"><table><thead><tr><th>Emisión</th><th>Modalidad</th><th>Fecha</th><th>Emitidas</th><th>Reclamo</th><th>Estado</th></tr></thead><tbody>' +
+        lista.map(ev => '<tr><td><button class="lnk" style="font-size: 14px; text-align: left" onclick="pGo(\'detalle\', \'' + esc(ev.id) + '\')">' + esc(ev.titulo) + '</button><br><span class="xs muted">' +
+          esc(ev.doc + ' · ' + ev.evento) + '</span></td><td>' + esc(ev.modalidad) + '</td><td style="white-space: nowrap">' + esc(ev.fecha) + '</td><td>' + fmt(ev.total) +
+          (ev.modalidad === 'QR' && ev.cupo ? '<span class="xs muted"> / ' + fmt(ev.cupo) + '</span>' : '') + '</td><td>' + (ev.total ? barra(ev.reclamadas, ev.total) : '—') + '</td><td>' + chipEstado(ev.estado) + '</td></tr>').join('') +
+        '</tbody></table></div>' : '<div class="vacio">Todavía no hay emisiones. Crea la primera con el botón «Nueva emisión».</div>') + '</section>';
+    }
+    function eEmisiones() {
+      $('p-main').innerHTML = cabecera('Emisiones', esc(DATA.emisor.nombre), '<button class="btn pri" onclick="pGo(\'nueva\')">' + ICO.mas + 'Nueva emisión</button>') + tablaEmisiones(DATA.emisiones, 'Todas las emisiones');
+    }
+
+    /* ----- Nueva emisión ----- */
+    let NUEVA = { modalidad: 'CSV', personas: [], invalidas: [] };
+    function eNueva(modalidad) {
+      NUEVA = { modalidad: modalidad || 'CSV', personas: [], invalidas: [], muestras: {}, diseno: null };
+      const e = DATA.emisor, hoy = new Date(), iso = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+      $('p-main').innerHTML = cabecera('Nueva emisión', esc(e.nombre) + ' · ' + fmt(e.disponibles) + ' créditos disponibles') +
+        '<div id="n-modos" class="grid g2"></div>' +
+        '<section class="card stack"><h2 style="font-size: 17px">Datos de la credencial</h2><div class="grid g2">' +
+        '<label class="f" style="grid-column: 1 / -1">Título<input id="n-titulo" class="inp" maxlength="120" placeholder="Ej. Diplomado en Marketing Digital"></label>' +
+        '<label class="f">Documento<select id="n-doc" class="inp" onchange="pintarPlantillas()"><option value="Constancia">Constancia (PDF carta, con QR)</option><option value="Insignia">Insignia (imagen PNG)</option></select></label>' +
+        '<label class="f">Tipo de evento<select id="n-evento" class="inp">' + DATA.eventos.map(v => '<option>' + esc(v) + '</option>').join('') + '</select></label>' +
+        '<label class="f">Fecha<input id="n-fecha" class="inp" type="date" value="' + iso + '"></label>' +
+        '<label class="f">Duración en horas (0 si no aplica)<input id="n-horas" class="inp" type="number" min="0" max="2000" step="0.5" value="0"></label>' +
+        '<label class="f">Plantilla<select id="n-plantilla" class="inp" onchange="pintarDiseno()"></select></label>' +
+        '<label id="n-cupo-box" class="f">Cupo máximo de reclamos (0 = sin límite)<input id="n-cupo" class="inp" type="number" min="0" step="1" value="0"></label>' +
+        '<label class="f" style="grid-column: 1 / -1">Descripción (opcional, aparece en la verificación)<input id="n-desc" class="inp" maxlength="400" placeholder="Qué aprendió o en qué participó la persona"></label></div>' +
+        '</section>' +
+        '<section class="card stack"><h2 style="font-size: 17px">Diseño</h2><div class="dis-grid"><div class="stack">' +
+        '<div id="n-estilo-box" class="stack" style="gap: 8px"><span class="small" style="font-weight: 600">Estilo</span><div id="n-estilos" class="seg wrap"></div></div>' +
+        '<div class="stack" style="gap: 8px"><span class="small" style="font-weight: 600">Paleta de colores</span><div id="n-paletas" class="pal"></div></div>' +
+        '<div class="colores">' + ['Principal', 'Secundario', 'Acento'].map((t, i) => '<label>' + t + '<input id="n-color' + i + '" type="color" oninput="setColor(' + i + ', this.value)"></label>').join('') + '</div>' +
+        '<p id="n-aviso-color" class="xs" style="margin: 0; color: var(--warn)"></p>' +
+        '<label id="n-nivel-box" class="f">Nivel (opcional, aparece en una cinta)<input id="n-nivel" class="inp" maxlength="24" list="n-niveles" placeholder="Ej. Intermedio" oninput="NUEVA.diseno.nivel = this.value; actualizarMuestra()">' +
+        '<datalist id="n-niveles"><option>Básico</option><option>Intermedio</option><option>Avanzado</option><option>Experto</option><option>Masterclass</option></datalist></label>' +
+        '</div><div class="stack" style="gap: 8px"><div class="muestra"><img id="n-muestra" alt="Vista previa del diseño"><span id="n-muestra-txt" class="xs muted">Cargando vista previa…</span></div>' +
+        '<div class="row" style="justify-content: center"><button class="btn sec sm" onclick="verMuestraGrande()">Ver en grande</button></div></div></div></section>' +
+        '<section id="n-csv" class="card stack"><div class="row between"><h2 style="font-size: 17px">Personas que reciben la credencial</h2><span id="n-cuenta" class="chip"></span></div>' +
+        '<p class="small muted" style="margin: 0; line-height: 1.5">Pega tu lista desde Excel o Google Sheets (dos columnas: <b>nombre</b> y <b>WhatsApp</b> a 10 dígitos) o sube un archivo .csv. Máximo ' + fmt(DATA.maxCsv) + ' personas por carga.</p>' +
+        '<textarea id="n-lista" class="inp" placeholder="Nombre completo, WhatsApp&#10;Mariana López Ortega, 7771234567&#10;Jorge Ramírez Soto, 7779876543" oninput="previewCSV()"></textarea>' +
+        '<div class="row"><label class="btn sec sm">Subir archivo .csv<input type="file" accept=".csv,text/csv,.txt" class="hidden" onchange="leerArchivoCSV(this)"></label>' +
+        '<span class="xs muted">Se omiten los números repetidos.</span></div><div id="n-preview"></div></section>' +
+        '<div class="row"><button id="n-btn" class="btn pri" onclick="crearEmision(this)">Emitir credenciales</button><button class="btn sec" onclick="pGo(\'emisiones\')">Cancelar</button></div>';
+      setModalidad(NUEVA.modalidad);
+      pintarPlantillas();
+    }
+    function setModalidad(m) {
+      NUEVA.modalidad = m;
+      $('n-modos').innerHTML = tarjetaModo('QR', 'Modalidad A · QR dinámico', 'Un QR para todos; cada persona la reclama con su WhatsApp. Un crédito por reclamo.', '', m === 'QR') +
+        tarjetaModo('CSV', 'Modalidad B · CSV nominativo', 'Una credencial por persona a partir de tu lista. Un crédito por persona.', '', m === 'CSV');
+      $('n-csv').classList.toggle('hidden', m !== 'CSV');
+      $('n-cupo-box').classList.toggle('hidden', m !== 'QR');
+      $('n-btn').textContent = m === 'QR' ? 'Crear QR' : 'Emitir credenciales';
+      if (m === 'QR' && $('n-doc').value === 'Constancia' && !$('n-doc').dataset.tocado) { $('n-doc').value = 'Insignia'; pintarPlantillas(); }
+    }
+    function pintarPlantillas() {
+      const doc = $('n-doc').value, e = DATA.emisor, propia = doc === 'Insignia' ? e.tieneInsignia : e.tieneConstancia;
+      $('n-plantilla').innerHTML = '<option value="SkillRoute">SkillRoute con el logo de tu institución</option>' +
+        (propia ? '<option value="Propia">Mi plantilla propia</option>' : '<option value="Propia" disabled>Mi plantilla propia (súbela en Marca y plantillas)</option>');
+      const ult = (DATA.emisiones || []).find(x => x.doc === doc && x.estilo);
+      NUEVA.diseno = { estilo: ult ? ult.estilo : ESTILOS_UI[doc][0][0], colores: (ult && ult.colores ? ult.colores : PALETAS[0][1]).slice(0, 3), nivel: $('n-nivel') ? $('n-nivel').value : '' };
+      pintarDiseno();
+    }
+    function pintarDiseno() {
+      if (!NUEVA || !NUEVA.diseno || !$('n-estilos')) return;
+      const doc = $('n-doc').value, dz = NUEVA.diseno, propia = $('n-plantilla').value === 'Propia';
+      $('n-estilo-box').classList.toggle('hidden', propia);
+      $('n-nivel-box').classList.toggle('hidden', doc !== 'Insignia');
+      $('n-estilos').innerHTML = ESTILOS_UI[doc].map(x => '<button type="button" class="' + (x[0] === dz.estilo ? 'on' : '') + '" onclick="setEstilo(\'' + x[0] + '\')">' + x[1] + '</button>').join('');
+      const actual = dz.colores.join(',');
+      $('n-paletas').innerHTML = PALETAS.map((pl, i) => '<button type="button" title="' + pl[0] + '" aria-label="Paleta ' + pl[0] + '" class="' + (pl[1].join(',') === actual ? 'on' : '') + '" onclick="setPaleta(' + i + ')">' +
+        pl[1].map(c => '<i style="background: ' + c + '"></i>').join('') + '</button>').join('');
+      dz.colores.forEach((c, i) => { $('n-color' + i).value = c; });
+      $('n-aviso-color').textContent = luminancia(dz.colores[0]) > 0.4 ? 'El color principal es claro: el nombre y las formas podrían leerse poco sobre fondo blanco.' : '';
+      actualizarMuestra();
+    }
+    function setEstilo(e) { NUEVA.diseno.estilo = e; pintarDiseno(); }
+    function setPaleta(i) { NUEVA.diseno.colores = PALETAS[i][1].slice(); pintarDiseno(); }
+    function setColor(i, v) { NUEVA.diseno.colores[i] = String(v).toUpperCase(); pintarDiseno(); }
+    function actualizarMuestra() {
+      clearTimeout(NUEVA.tMuestra);
+      NUEVA.tMuestra = setTimeout(async () => {
+        const doc = $('n-doc').value, pl = $('n-plantilla').value, k = doc + '|' + pl;
+        try {
+          if (!NUEVA.muestras[k]) { $('n-muestra-txt').textContent = 'Cargando vista previa…'; NUEVA.muestras[k] = await call('emisorVistaPrevia', doc, pl, {}); }
+          if (!$('n-muestra') || $('n-doc').value !== doc) return;
+          const m = NUEVA.muestras[k], dz = NUEVA.diseno;
+          const d = Object.assign({}, m.doc, { estilo: dz.estilo, colores: dz.colores.slice(), nivel: doc === 'Insignia' ? String(dz.nivel || '').trim() : '' });
+          const cv = await dibujarDocumento(d, m.recursos);
+          $('n-muestra').src = cv.toDataURL('image/png');
+          $('n-muestra-txt').textContent = 'Datos de ejemplo.';
+          NUEVA.docMuestra = { d, r: m.recursos };
+        } catch (err) { if ($('n-muestra-txt')) $('n-muestra-txt').textContent = 'No se pudo mostrar la vista previa.'; }
+      }, 160);
+    }
+    function verMuestraGrande() { if (NUEVA && NUEVA.docMuestra) mostrarDocumento(NUEVA.docMuestra.d, NUEVA.docMuestra.r, true); }
+    function leerArchivoCSV(input) {
+      const f = input.files && input.files[0]; if (!f) return;
+      if (f.size > 2000000) { toast('El archivo pesa demasiado (máximo 2 MB).', true); return; }
+      const r = new FileReader();
+      r.onload = () => { $('n-lista').value = String(r.result || ''); previewCSV(); };
+      r.readAsText(f, 'UTF-8');
+      input.value = '';
+    }
+    function parsearLista(texto) {
+      const lineas = String(texto || '').replace(/^﻿/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const sep = l => (l.indexOf('\t') >= 0 ? '\t' : (l.split(';').length > l.split(',').length ? ';' : ','));
+      let colNombre = 0, colWa = 1, inicio = 0;
+      if (lineas.length) {
+        const enc = lineas[0].split(sep(lineas[0])).map(c => c.trim().toLowerCase().replace(/^"|"$/g, ''));
+        const iN = enc.findIndex(c => /nombre/.test(c)), iW = enc.findIndex(c => /whats|tel|cel|n[uú]mero|movil|móvil/.test(c));
+        if (iN >= 0 || iW >= 0) { inicio = 1; if (iN >= 0) colNombre = iN; if (iW >= 0) colWa = iW; if (iN < 0) colNombre = iW === 0 ? 1 : 0; if (iW < 0) colWa = iN === 0 ? 1 : 0; }
+      }
+      const personas = [], invalidas = [], vistos = {};
+      lineas.slice(inicio).forEach((l, i) => {
+        const cols = l.split(sep(l)).map(c => c.trim().replace(/^"|"$/g, ''));
+        let nombre = cols[colNombre] || '', wa = String(cols[colWa] || '').replace(/\D/g, '');
+        if (!/\d{10}/.test(wa) && /\d{10}/.test(nombre.replace(/\D/g, ''))) { const t = nombre; nombre = cols[colWa] || ''; wa = t.replace(/\D/g, ''); }
+        if (wa.length === 12 && wa.indexOf('52') === 0) wa = wa.slice(2);
+        if (wa.length === 13 && wa.indexOf('521') === 0) wa = wa.slice(3);
+        if (nombre.length < 3 || !/^\d{10}$/.test(wa)) { invalidas.push({ fila: i + 1 + inicio, texto: l }); return; }
+        if (vistos[wa]) return;
+        vistos[wa] = true; personas.push({ nombre, whatsapp: wa });
+      });
+      return { personas, invalidas };
+    }
+    function previewCSV() {
+      const r = parsearLista($('n-lista').value);
+      NUEVA.personas = r.personas; NUEVA.invalidas = r.invalidas;
+      const disp = DATA.emisor.disponibles;
+      $('n-cuenta').textContent = fmt(r.personas.length) + ' personas';
+      $('n-cuenta').className = 'chip ' + (r.personas.length > disp ? 'err' : r.personas.length ? 'ok' : '');
+      $('n-preview').innerHTML = (r.personas.length > disp ? '<p class="small" style="color: var(--err); margin: 0">Tienes ' + fmt(disp) + ' créditos disponibles. Reduce la lista o pide una recarga.</p>' : '') +
+        (r.invalidas.length ? '<div class="aviso" style="background: var(--warn-l); color: var(--warn)"><span><b>' + r.invalidas.length + ' filas no se emitirán</b> (falta el nombre o el WhatsApp no tiene 10 dígitos):<br>' +
+          r.invalidas.slice(0, 8).map(x => 'Fila ' + x.fila + ': ' + esc(x.texto)).join('<br>') + (r.invalidas.length > 8 ? '<br>…' : '') + '</span></div>' : '') +
+        (r.personas.length ? '<div class="tabla-box"><div class="tabla-scroll" style="max-height: 280px; overflow-y: auto"><table><thead><tr><th>#</th><th>Nombre</th><th>WhatsApp</th></tr></thead><tbody>' +
+          r.personas.slice(0, 200).map((p, i) => '<tr><td class="muted">' + (i + 1) + '</td><td>' + esc(p.nombre) + '</td><td>' + esc(p.whatsapp) + '</td></tr>').join('') +
+          '</tbody></table></div>' + (r.personas.length > 200 ? '<p class="xs muted" style="padding: 10px 16px; margin: 0">Mostrando 200 de ' + fmt(r.personas.length) + '.</p>' : '') + '</div>' : '');
+    }
+    function d0nivel() { return $('n-doc').value === 'Insignia' ? $('n-nivel').value.trim() : ''; }
+    function crearEmision(btn) {
+      const d = { titulo: $('n-titulo').value.trim(), doc: $('n-doc').value, modalidad: NUEVA.modalidad, evento: $('n-evento').value,
+                  horas: $('n-horas').value, fecha: $('n-fecha').value, descripcion: $('n-desc').value.trim(), plantilla: $('n-plantilla').value,
+                  cupo: $('n-cupo').value, personas: NUEVA.modalidad === 'CSV' ? NUEVA.personas : [],
+                  estilo: NUEVA.diseno.estilo, colores: NUEVA.diseno.colores.slice(), nivel: d0nivel() };
+      if (d.titulo.length < 3) { toast('Escribe el título de la credencial.', true); $('n-titulo').focus(); return; }
+      if (!d.fecha) { toast('Escribe la fecha del evento.', true); return; }
+      if (d.modalidad === 'CSV' && !d.personas.length) { toast('Agrega al menos una persona con nombre y WhatsApp.', true); return; }
+      if (d.modalidad === 'CSV' && d.personas.length > DATA.emisor.disponibles) { toast('No tienes créditos suficientes para esta lista.', true); return; }
+      busy(btn, true, d.modalidad === 'QR' ? 'Creando QR…' : 'Emitiendo ' + d.personas.length + '…');
+      call('emisorCrearEmision', d).then(res => {
+        busy(btn, false);
+        toast(d.modalidad === 'QR' ? 'QR creado. Proyéctalo o imprímelo en tu evento.' : 'Credenciales emitidas. Envía a cada persona su enlace.');
+        recargarEmisor().then(() => { S.sec = 'detalle'; EXTRA.detalle = res; pGo('detalle', res.emision.id); }).catch(() => {});
+      }).catch(() => busy(btn, false));
+    }
+
+    /* ----- Detalle de una emisión ----- */
+    function eDetalle(id) {
+      if (EXTRA.detalle && EXTRA.detalle.emision.id === id) { pintarDetalle(EXTRA.detalle); return; }
+      $('p-main').innerHTML = '<p class="muted">Cargando emisión…</p>';
+      call('emisorVerEmision', id).then(res => { EXTRA.detalle = res; pintarDetalle(res); }).catch(() => pGo('emisiones'));
+    }
+    function pintarDetalle(res) {
+      const ev = res.emision, n = res.conteo, qr = ev.modalidad === 'QR';
+      const filas = res.credenciales.slice().reverse();
+      $('p-main').innerHTML = cabecera(esc(ev.titulo), '<button class="lnk" onclick="pGo(\'emisiones\')">← Emisiones</button> · ' + esc(ev.doc + ' · ' + ev.evento + ' · ' + ev.fecha),
+          (qr ? '<button class="btn ' + (ev.estado === 'Abierta' ? 'sec' : 'pri') + '" onclick="toggleQR(this)">' + (ev.estado === 'Abierta' ? 'Cerrar QR' : 'Abrir QR') + '</button>' :
+                '<button class="btn sec" onclick="descargarEnlaces()">Descargar CSV con enlaces</button><button class="btn pri" onclick="modalAgregar()">' + ICO.mas + 'Agregar personas</button>')) +
+        '<div class="grid g-auto">' + kpi(qr ? 'Reclamos' : 'Emitidas', fmt(n.total), qr && ev.cupo ? 'Cupo: ' + fmt(ev.cupo) : '') +
+        kpi('Reclamadas', fmt(n.reclamadas), qr ? 'Todas se reclaman al escanear' : fmt(pct(n.reclamadas, n.total)) + ' % de reclamo') +
+        kpi('Revocadas', fmt(n.revocadas)) + kpi('Estado', esc(ev.estado), 'Plantilla ' + esc(ev.plantilla)) + '</div>' +
+        (qr ? '<section class="card"><div class="row" style="align-items: flex-start; gap: 28px"><img id="qr-poster" class="poster" alt="Cartel con el código QR para reclamar la credencial">' +
+          '<div class="stack" style="flex: 1 1 280px"><h2 style="font-size: 17px">Comparte el QR en tu evento</h2>' +
+          '<p class="small muted" style="margin: 0; line-height: 1.55">Proyéctalo en pantalla o imprímelo. Cada asistente lo escanea, entra con su WhatsApp y recibe la credencial en su Passport. Cierra el QR al terminar el evento para que nadie más la reclame.</p>' +
+          '<label class="f">Enlace para reclamar<input class="inp" readonly value="' + esc(ev.enlaceQR) + '" onclick="this.select()"></label>' +
+          '<div class="row"><button class="btn pri" onclick="descargarPoster()">Descargar cartel (PNG)</button><button class="btn sec" onclick="copiar(\'' + esc(ev.enlaceQR) + '\', \'Enlace copiado.\')">Copiar enlace</button></div>' +
+          '<p class="xs muted" style="margin: 0">Código: <b>' + esc(ev.codigo) + '</b>' + (ev.estado !== 'Abierta' ? ' · <span style="color: var(--err)">El QR está cerrado.</span>' : '') + '</p></div></div></section>' :
+          '<div class="aviso"><span>Envía a cada persona su enlace personal por WhatsApp. Al abrirlo entra con su número y la credencial queda en su Passport. Si prefieres una herramienta de envío masivo, descarga el CSV con los enlaces.</span></div>') +
+        '<section class="tabla-box"><div class="row between" style="padding: 16px 18px"><h2 style="font-size: 17px">' + (qr ? 'Personas que la reclamaron' : 'Personas') + '</h2>' +
+        '<input class="inp" style="max-width: 260px" placeholder="Buscar nombre o número" oninput="filtrarDetalle(this.value)"></div>' +
+        (filas.length ? '<div class="tabla-scroll"><table><thead><tr><th>Nombre</th><th>WhatsApp</th><th>Folio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="det-body">' +
+          filas.map(c => '<tr data-q="' + esc((c.nombre + ' ' + c.whatsappNumero + ' ' + c.folio).toLowerCase()) + '"><td><b>' + esc(c.nombre) + '</b>' + (c.reclamada ? '<br><span class="xs muted">Reclamada ' + esc(c.reclamada) + '</span>' : '') + '</td>' +
+            '<td>' + esc(c.whatsappNumero) + '</td><td class="xs" style="font-family: ui-monospace, Menlo, monospace">' + esc(c.folio) + '</td><td>' + chipEstado(c.estado) + '</td><td style="white-space: nowrap"><span class="row" style="gap: 12px; flex-wrap: nowrap">' +
+            (c.envioWhatsapp && !c.reclamada ? '<a class="lnk" target="_blank" rel="noopener" href="' + esc(c.envioWhatsapp) + '">Enviar por WhatsApp</a><button class="lnk" onclick="copiar(\'' + esc(c.enlaceReclamo) + '\', \'Enlace copiado.\')">Copiar enlace</button>' : '') +
+            (!c.revocada ? '<button class="lnk" onclick="verDoc(\'' + esc(c.folio) + '\', this)">Ver</button><button class="lnk rojo" onclick="modalRevocar(\'' + esc(c.folio) + '\', \'' + esc(c.nombre).replace(/'/g, '') + '\')">Revocar</button>' : '<span class="xs muted">' + esc(c.motivo) + '</span>') +
+            '</span></td></tr>').join('') + '</tbody></table></div>'
+          : '<div class="vacio">' + (qr ? 'Nadie ha reclamado esta credencial todavía.' : 'Sin personas.') + '</div>') + '</section>';
+      if (qr) dibujarPoster(ev).then(cv => { const img = $('qr-poster'); if (img) img.src = cv.toDataURL('image/png'); EXTRA.poster = cv; }).catch(err => toast(err.message, true));
+    }
+    function filtrarDetalle(q) {
+      q = String(q || '').toLowerCase().trim();
+      document.querySelectorAll('#det-body tr').forEach(tr => tr.classList.toggle('hidden', !!q && tr.dataset.q.indexOf(q) < 0));
+    }
+    function toggleQR(btn) {
+      const ev = EXTRA.detalle.emision;
+      busy(btn, true, '…');
+      call('emisorEstadoEmision', ev.id, ev.estado === 'Abierta' ? 'Cerrada' : 'Abierta').then(res => {
+        EXTRA.detalle = res; recargarEmisor().catch(() => {}); pintarDetalle(res); toast(res.emision.estado === 'Abierta' ? 'QR abierto.' : 'QR cerrado.');
+      }).catch(() => busy(btn, false));
+    }
+    function descargarPoster() {
+      if (!EXTRA.poster) return;
+      EXTRA.poster.toBlob(b => descargarBlob(b, 'QR ' + EXTRA.detalle.emision.titulo.replace(/[^\wáéíóúñÁÉÍÓÚÑ ]+/g, '').slice(0, 60) + '.png'), 'image/png');
+    }
+    function descargarEnlaces() {
+      const res = EXTRA.detalle, q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const lineas = [['Nombre', 'WhatsApp', 'Folio', 'Estado', 'Enlace para reclamar'].map(q).join(',')]
+        .concat(res.credenciales.map(c => [c.nombre, c.whatsappNumero, c.folio, c.estado, c.enlaceReclamo || ''].map(q).join(',')));
+      descargarBlob(new Blob(['﻿' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8' }), 'Enlaces ' + res.emision.id + '.csv');
+    }
+    function modalAgregar() {
+      abrirModal('<h2 class="sg" style="font-size: 22px">Agregar personas</h2><p class="small muted" style="margin: 0">Pega nombre y WhatsApp, una persona por renglón. Los números que ya estaban se omiten.</p>' +
+        '<textarea id="ag-lista" class="inp" placeholder="Nombre completo, 7771234567"></textarea>' +
+        '<div class="row"><button class="btn pri" onclick="agregarPersonas(this)">Agregar</button><button class="btn sec" onclick="cerrarModal()">Cancelar</button></div>');
+    }
+    function agregarPersonas(btn) {
+      const r = parsearLista($('ag-lista').value);
+      if (!r.personas.length) { toast('No encontramos personas válidas (nombre y WhatsApp a 10 dígitos).', true); return; }
+      if (r.invalidas.length) toast(r.invalidas.length + ' filas se omitieron por datos incompletos.', true);
+      busy(btn, true, 'Agregando…');
+      call('emisorAgregarPersonas', EXTRA.detalle.emision.id, r.personas).then(res => {
+        cerrarModal(); EXTRA.detalle = res; pintarDetalle(res); recargarEmisor().then(pintarCreditos).catch(() => {}); toast(res.mensaje);
+      }).catch(() => busy(btn, false));
+    }
+    function modalRevocar(folio, nombre) {
+      abrirModal('<h2 class="sg" style="font-size: 22px">Revocar credencial</h2><p class="small" style="margin: 0; line-height: 1.5">La credencial <b>' + esc(folio) + '</b>' + (nombre ? ' de <b>' + esc(nombre) + '</b>' : '') +
+        ' dejará de ser válida: la verificación mostrará «revocada» y ya no se podrá descargar. Esta acción no se puede deshacer. El crédito no se devuelve.</p>' +
+        '<label class="f">Motivo<input id="rv-motivo" class="inp" maxlength="200" placeholder="Ej. Error en el nombre; se emitió una nueva"></label>' +
+        '<div class="row"><button class="btn danger" onclick="revocarCred(\'' + esc(folio) + '\', this)">Revocar definitivamente</button><button class="btn sec" onclick="cerrarModal()">Cancelar</button></div>');
+    }
+    function revocarCred(folio, btn) {
+      const motivo = $('rv-motivo').value.trim();
+      if (motivo.length < 3) { toast('Escribe el motivo de la revocación.', true); return; }
+      busy(btn, true, 'Revocando…');
+      call(S.rol === 'admin' ? 'adminRevocar' : 'emisorRevocar', folio, motivo).then(res => {
+        cerrarModal(); toast(res.mensaje);
+        if (S.sec === 'detalle') { const id = EXTRA.detalle ? EXTRA.detalle.emision.id : ''; EXTRA.detalle = null; eDetalle(id); recargarEmisor().catch(() => {}); }
+        else buscarCreds();
+      }).catch(() => busy(btn, false));
+    }
+
+    /* ----- Credenciales (emisor y admin) ----- */
+    function vistaCredenciales(rol) {
+      $('p-main').innerHTML = cabecera('Credenciales', rol === 'admin' ? 'Todas las instituciones' : esc(DATA.emisor.nombre)) +
+        '<div class="row"><input id="cr-q" class="inp" style="max-width: 420px" placeholder="Buscar por folio, nombre, WhatsApp o título"><button class="btn pri" onclick="buscarCreds()">Buscar</button></div>' +
+        '<div id="cr-res"><p class="muted">Cargando…</p></div>';
+      $('cr-q').addEventListener('keydown', e => { if (e.key === 'Enter') buscarCreds(); });
+      buscarCreds();
+    }
+    function buscarCreds() {
+      const q = $('cr-q') ? $('cr-q').value.trim() : '';
+      call(S.rol === 'admin' ? 'adminCredenciales' : 'emisorCredenciales', q).then(res => {
+        const l = res.credenciales;
+        $('cr-res').innerHTML = '<section class="tabla-box">' + (l.length ? '<div class="tabla-scroll"><table><thead><tr><th>Titular</th><th>Credencial</th>' + (S.rol === 'admin' ? '<th>Institución</th>' : '') +
+          '<th>Folio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>' +
+          l.map(c => '<tr><td><b>' + esc(c.nombre) + '</b><br><span class="xs muted">' + esc(c.whatsappNumero) + '</span></td><td>' + esc(c.titulo) + '<br><span class="xs muted">' + esc(c.doc + ' · ' + c.fecha) + '</span></td>' +
+            (S.rol === 'admin' ? '<td>' + esc(c.institucion) + '</td>' : '') + '<td class="xs" style="font-family: ui-monospace, Menlo, monospace">' + esc(c.folio) + '</td><td>' + chipEstado(c.estado) + '</td>' +
+            '<td style="white-space: nowrap"><span class="row" style="gap: 12px; flex-wrap: nowrap"><a class="lnk" target="_blank" rel="noopener" href="' + esc(c.verificar) + '">Verificación</a>' +
+            (!c.revocada ? '<button class="lnk" onclick="verDoc(\'' + esc(c.folio) + '\', this)">Ver</button><button class="lnk rojo" onclick="modalRevocar(\'' + esc(c.folio) + '\', \'' + esc(c.nombre).replace(/'/g, '') + '\')">Revocar</button>' : '') +
+            '</span></td></tr>').join('') + '</tbody></table></div>' + (l.length >= 300 ? '<p class="xs muted" style="padding: 10px 16px; margin: 0">Se muestran las 300 más recientes. Usa la búsqueda para encontrar otras.</p>' : '')
+          : '<div class="vacio">No encontramos credenciales.</div>') + '</section>';
+      }).catch(() => {});
+    }
+    async function verDoc(folio, btn) {
+      busy(btn, true, '…');
+      try {
+        const res = await call('documento', folio);
+        await mostrarDocumento(res.doc, res.recursos);
+      } catch (err) { if (err && err.message && !/sesión/.test(err.message)) toast(err.message, true); }
+      finally { busy(btn, false); }
+    }
+    async function vistaPrevia(doc, plantilla, btn) {
+      busy(btn, true, 'Preparando…');
+      try {
+        const res = await call('emisorVistaPrevia', doc, plantilla);
+        await mostrarDocumento(res.doc, res.recursos, true);
+      } catch (err) { if (err && err.message) toast(err.message, true); }
+      finally { busy(btn, false); }
+    }
+    async function mostrarDocumento(d, r, muestra) {
+      const cv = await dibujarDocumento(d, r);
+      abrirModal('<div class="row between"><h2 class="sg" style="font-size: 20px">' + (muestra ? 'Vista previa · ' : '') + esc(d.doc) + '</h2><button class="btn sec sm" onclick="cerrarModal()">Cerrar</button></div>' +
+        '<img class="prev" alt="Vista del documento" src="' + cv.toDataURL('image/png') + '">' +
+        (muestra ? '<p class="xs muted" style="margin: 0">Datos de ejemplo. ' + (d.propia ? 'Con tu plantilla propia.' : 'Con la plantilla SkillRoute.') + '</p>' :
+          '<div class="row"><button class="btn pri sm" onclick="descargarDocActual(this)">Descargar</button></div>'), true);
+      EXTRA.docActual = { d, r };
+    }
+    async function descargarDocActual(btn) {
+      if (!EXTRA.docActual) return;
+      busy(btn, true, 'Preparando…');
+      try { const f = await archivoDocumento(EXTRA.docActual.d, EXTRA.docActual.r); descargarBlob(f.blob, EXTRA.docActual.d.archivo); }
+      catch (err) { toast(err.message, true); } finally { busy(btn, false); }
+    }
+
+    /* ----- Marca y plantillas ----- */
+    function eMarca() {
+      const e = DATA.emisor;
+      const caja = (clase, titulo, ayuda, tiene) => '<div class="sube"><div class="row between"><b>' + titulo + '</b>' + (tiene ? '<span class="chip ok">Subido</span>' : '<span class="chip gris">Sin subir</span>') + '</div>' +
+        '<span class="xs muted" style="line-height: 1.5">' + ayuda + '</span><div class="row">' +
+        '<label class="btn sec sm">' + (tiene ? 'Reemplazar' : 'Subir imagen') + '<input type="file" accept="image/png' + (clase === 'logo' || clase === 'firma' ? '' : ',image/jpeg') + '" class="hidden" onchange="subirImagen(\'' + clase + '\', this)"></label>' +
+        (tiene ? '<button class="btn danger sm" onclick="quitarImagen(\'' + clase + '\', this)">Quitar</button>' : '') + '</div></div>';
+      $('p-main').innerHTML = cabecera('Marca y plantillas', esc(e.nombre)) +
+        '<section class="card stack"><h2 style="font-size: 17px">Quién firma las constancias</h2><div class="grid g2">' +
+        '<label class="f">Nombre del firmante<input id="m-firmante" class="inp" maxlength="80" value="' + esc(e.firmante) + '" placeholder="Ej. Mtra. Laura Gómez Ruiz"></label>' +
+        '<label class="f">Cargo<input id="m-cargo" class="inp" maxlength="80" value="' + esc(e.cargo) + '" placeholder="Ej. Directora de Educación Continua"></label></div>' +
+        '<div class="row"><button class="btn pri" onclick="guardarMarca(this)">Guardar</button></div></section>' +
+        '<section class="stack"><h2 style="font-size: 17px">Imágenes para la plantilla SkillRoute</h2><div class="grid g2">' +
+        caja('logo', 'Logo de la institución', 'PNG con fondo transparente, horizontal, de al menos 800 px de ancho. Aparece en la constancia y en la insignia.', e.tieneLogo) +
+        caja('firma', 'Firma', 'PNG con fondo transparente de la firma del firmante (tinta azul o negra). Solo aparece en constancias.', e.tieneFirma) + '</div></section>' +
+        '<section class="stack"><h2 style="font-size: 17px">Plantillas propias (opcional)</h2>' +
+        '<p class="small muted" style="margin: 0; line-height: 1.55">Si tu institución ya tiene un diseño, súbelo como fondo. SkillRoute escribe encima el nombre, el título, la fecha, la firma, el folio y el QR, así que deja libres esas zonas (consulta la guía de plantillas). Insignia: <b>1200 × 1200 px</b>. Constancia: <b>3300 × 2550 px</b> (carta horizontal).</p>' +
+        '<div class="grid g2">' + caja('insignia', 'Plantilla de insignia', 'PNG cuadrado de 1200 × 1200 px. Deja libre la franja central (de 420 a 860 px de alto).', e.tieneInsignia) +
+        caja('constancia', 'Plantilla de constancia', 'PNG o JPG de 3300 × 2550 px. Deja libres el centro (nombre y texto), la firma abajo a la izquierda y el QR abajo a la derecha.', e.tieneConstancia) + '</div></section>' +
+        '<section class="card stack"><h2 style="font-size: 17px">Vista previa</h2><div class="row">' +
+        '<button class="btn soft sm" onclick="vistaPrevia(\'Constancia\', \'SkillRoute\', this)">Constancia SkillRoute</button>' +
+        '<button class="btn soft sm" onclick="vistaPrevia(\'Insignia\', \'SkillRoute\', this)">Insignia SkillRoute</button>' +
+        (e.tieneConstancia ? '<button class="btn soft sm" onclick="vistaPrevia(\'Constancia\', \'Propia\', this)">Mi constancia</button>' : '') +
+        (e.tieneInsignia ? '<button class="btn soft sm" onclick="vistaPrevia(\'Insignia\', \'Propia\', this)">Mi insignia</button>' : '') + '</div></section>';
+    }
+    function guardarMarca(btn) {
+      busy(btn, true, 'Guardando…');
+      call('emisorGuardarMarca', { firmante: $('m-firmante').value.trim(), cargo: $('m-cargo').value.trim() })
+        .then(res => { busy(btn, false); DATA = res.datos; toast('Datos de firma guardados.'); }).catch(() => busy(btn, false));
+    }
+    function subirImagen(clase, input) {
+      const f = input.files && input.files[0]; input.value = '';
+      if (!f) return;
+      if (f.size > 4 * 1048576) { toast('La imagen pesa más de 4 MB.', true); return; }
+      const lector = new FileReader();
+      lector.onload = () => {
+        const dataUrl = String(lector.result || ''), img = new Image();
+        img.onload = () => {
+          const w = img.naturalWidth, h = img.naturalHeight;
+          if (clase === 'insignia' && (Math.abs(w / h - 1) > 0.01 || w < 1000)) { toast('La plantilla de insignia debe ser cuadrada, de 1200 × 1200 px (la tuya mide ' + w + ' × ' + h + ').', true); return; }
+          if (clase === 'constancia' && (Math.abs(w / h - 3300 / 2550) > 0.01 || w < 2200)) { toast('La plantilla de constancia debe medir 3300 × 2550 px (la tuya mide ' + w + ' × ' + h + ').', true); return; }
+          if (clase === 'logo' && w < 300) { toast('El logo es muy pequeño. Súbelo de al menos 800 px de ancho.', true); return; }
+          toast('Subiendo imagen…');
+          call('emisorSubirImagen', clase, dataUrl.split(',')[1]).then(res => { DATA = res.datos; eMarca(); toast('Imagen guardada.'); }).catch(() => {});
+        };
+        img.onerror = () => toast('No pudimos leer la imagen. Usa PNG o JPG.', true);
+        img.src = dataUrl;
+      };
+      lector.readAsDataURL(f);
+    }
+    function quitarImagen(clase, btn) {
+      if (btn.dataset.confirmar !== '1') { btn.dataset.confirmar = '1'; btn.textContent = '¿Seguro? Da clic otra vez'; setTimeout(() => { btn.dataset.confirmar = ''; btn.textContent = 'Quitar'; }, 4000); return; }
+      busy(btn, true, 'Quitando…');
+      call('emisorQuitarImagen', clase).then(res => { DATA = res.datos; eMarca(); toast('Imagen quitada.'); }).catch(() => busy(btn, false));
+    }
+
+    /* ===================== ADMIN ===================== */
+    function recargarAdmin(res) { if (res && res.datos) DATA = res.datos; pGo(S.sec); }
+    function aDash() {
+      const k = DATA.kpis;
+      $('p-main').innerHTML = cabecera('Dashboard', 'SkillRoute', '<button class="btn pri" onclick="pGo(\'emisores\');setTimeout(()=>formEmisor(\'\'),0)">' + ICO.mas + 'Nueva institución</button>') +
+        '<div class="grid g-auto">' + kpi('Instituciones activas', fmt(k.emisores)) + kpi('Credenciales emitidas', fmt(k.credenciales), fmt(k.asignados) + ' créditos asignados') +
+        kpi('Tasa de reclamo', fmt(k.tasa) + ' %', fmt(k.reclamadas) + ' en Passports') + kpi('Talento registrado', fmt(k.talentos)) + kpi('Verificaciones', fmt(k.verificaciones)) + '</div>' +
+        tablaInstituciones(DATA.emisores.slice(0, 8));
+    }
+    function tablaInstituciones(lista) {
+      return '<section class="tabla-box"><div class="row between" style="padding: 16px 18px"><h2 style="font-size: 17px">Instituciones</h2><a class="lnk" target="_blank" rel="noopener" href="' + esc(DATA.controlUrl) + '">Abrir hoja de control ↗</a></div>' +
+        (lista.length ? '<div class="tabla-scroll"><table><thead><tr><th>Institución</th><th>Prefijo</th><th>Créditos</th><th>Emisiones</th><th>Reclamo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>' +
+        lista.map(e => '<tr><td><b>' + esc(e.nombre) + '</b><br><span class="xs muted">' + esc(e.correo) + '</span></td><td>' + esc(e.prefijo) + '</td>' +
+          '<td style="white-space: nowrap">' + fmt(e.usados) + ' / ' + fmt(e.creditos) + '<br><span class="xs muted">' + fmt(e.disponibles) + ' disponibles</span></td><td>' + fmt(e.emisiones) + '</td>' +
+          '<td>' + (e.usados ? barra(e.reclamadas, e.usados) : '—') + '</td><td>' + chipEstado(e.estado) + '</td><td style="white-space: nowrap"><span class="row" style="gap: 12px; flex-wrap: nowrap">' +
+          '<button class="lnk" onclick="pGo(\'emisores\');setTimeout(()=>formEmisor(\'' + esc(e.id) + '\'),0)">Editar</button><button class="lnk" onclick="modalCreditos(\'' + esc(e.id) + '\')">Créditos</button>' +
+          '<button class="lnk" onclick="copiarAcceso(\'' + esc(e.id) + '\')">Copiar acceso</button>' +
+          '<button class="lnk' + (e.estado === 'Activo' ? ' rojo' : '') + '" onclick="estadoEmisor(\'' + esc(e.id) + '\', \'' + (e.estado === 'Activo' ? 'Pausado' : 'Activo') + '\', this)">' + (e.estado === 'Activo' ? 'Pausar' : 'Activar') + '</button>' +
+          '<button class="lnk" onclick="resetNip(\'' + esc(e.correo) + '\', this)">Restablecer NIP</button></span></td></tr>').join('') +
+        '</tbody></table></div>' : '<div class="vacio">Aún no hay instituciones. Da de alta la primera.</div>') + '</section>';
+    }
+    function aEmisores() {
+      $('p-main').innerHTML = cabecera('Instituciones', 'Emisores de credenciales', '<button class="btn pri" onclick="formEmisor(\'\')">' + ICO.mas + 'Nueva institución</button>') +
+        '<div id="em-form"></div>' + tablaInstituciones(DATA.emisores);
+    }
+    function formEmisor(id) {
+      const e = DATA.emisores.find(x => x.id === id) || { id: '', nombre: '', correo: '', prefijo: '', nota: '', creditos: 100 };
+      $('em-form').innerHTML = '<section class="card stack"><h2 style="font-size: 17px">' + (e.id ? 'Editar ' + esc(e.nombre) : 'Nueva institución') + '</h2><div class="grid g2">' +
+        '<label class="f">Nombre de la institución<input id="ef-nombre" class="inp" maxlength="120" value="' + esc(e.nombre) + '" placeholder="Ej. Centro de Capacitación Cuernavaca"></label>' +
+        '<label class="f">Correo del responsable (entra con él)<input id="ef-correo" class="inp" type="email" value="' + esc(e.correo) + '" placeholder="coordinacion@institucion.mx"></label>' +
+        '<label class="f">Prefijo de folio (2 a 6 letras)<input id="ef-prefijo" class="inp" maxlength="6" value="' + esc(e.prefijo) + '" placeholder="Ej. CCC" style="text-transform: uppercase"></label>' +
+        (e.id ? '' : '<label class="f">Créditos iniciales<input id="ef-creditos" class="inp" type="number" min="0" step="1" value="' + esc(e.creditos) + '"></label>') +
+        '<label class="f" style="grid-column: 1 / -1">Nota interna (paquete, contacto, fecha de pago…)<input id="ef-nota" class="inp" maxlength="200" value="' + esc(e.nota) + '"></label></div>' +
+        '<div class="row"><button class="btn pri" onclick="guardarEmisor(\'' + esc(e.id) + '\', this)">' + (e.id ? 'Guardar cambios' : 'Dar de alta') + '</button><button class="btn sec" onclick="$(\'em-form\').innerHTML=\'\'">Cancelar</button></div></section>';
+      $('ef-nombre').focus();
+    }
+    function guardarEmisor(id, btn) {
+      const d = { id, nombre: $('ef-nombre').value.trim(), correo: $('ef-correo').value.trim(), prefijo: $('ef-prefijo').value.trim(), nota: $('ef-nota').value.trim(),
+                  creditos: $('ef-creditos') ? $('ef-creditos').value : 0 };
+      busy(btn, true, 'Guardando…');
+      call('adminGuardarEmisor', d).then(res => { toast(id ? 'Institución actualizada.' : 'Institución dada de alta. Copia y envíale su acceso.'); recargarAdmin(res); }).catch(() => busy(btn, false));
+    }
+    function modalCreditos(id) {
+      const e = DATA.emisores.find(x => x.id === id); if (!e) return;
+      abrirModal('<h2 class="sg" style="font-size: 22px">Créditos de ' + esc(e.nombre) + '</h2><p class="small muted" style="margin: 0">Asignados: <b>' + fmt(e.creditos) + '</b> · Usados: <b>' + fmt(e.usados) + '</b> · Disponibles: <b>' + fmt(e.disponibles) + '</b></p>' +
+        '<label class="f">Créditos a sumar (usa signo menos para restar)<input id="cr-cant" class="inp" type="number" step="1" value="100"></label>' +
+        '<div class="row"><button class="btn pri" onclick="sumarCreditos(\'' + esc(id) + '\', this)">Aplicar</button><button class="btn sec" onclick="cerrarModal()">Cancelar</button></div>');
+    }
+    function sumarCreditos(id, btn) {
+      busy(btn, true, 'Aplicando…');
+      call('adminSumarCreditos', id, Number($('cr-cant').value)).then(res => { cerrarModal(); toast('Créditos actualizados.'); recargarAdmin(res); }).catch(() => busy(btn, false));
+    }
+    function estadoEmisor(id, estado, btn) {
+      if (estado === 'Pausado' && btn.dataset.confirmar !== '1') { btn.dataset.confirmar = '1'; btn.textContent = '¿Pausar? Clic otra vez'; setTimeout(() => { btn.dataset.confirmar = ''; btn.textContent = 'Pausar'; }, 4000); return; }
+      busy(btn, true, '…');
+      call('adminEstadoEmisor', id, estado).then(res => { toast(estado === 'Activo' ? 'Institución activada.' : 'Institución pausada: ya no puede entrar ni emitir.'); recargarAdmin(res); }).catch(() => busy(btn, false));
+    }
+    function resetNip(usuario, btn) {
+      if (btn.dataset.confirmar !== '1') { btn.dataset.confirmar = '1'; const t = btn.textContent; btn.textContent = '¿Seguro? Clic otra vez'; setTimeout(() => { btn.dataset.confirmar = ''; btn.textContent = t; }, 4000); return; }
+      busy(btn, true, '…');
+      call('adminRestablecerNip', usuario).then(res => { toast('NIP restablecido. Creará uno nuevo al entrar.'); recargarAdmin(res); }).catch(() => busy(btn, false));
+    }
+    function copiarAcceso(id) {
+      const e = DATA.emisores.find(x => x.id === id); if (!e) return;
+      const texto = 'Hola, ya está activo el panel de ' + e.nombre + ' en SkillRoute.\n\n1. Entra a ' + DATA.urlApp + '\n2. Elige «Soy emisor».\n3. Escribe tu correo (' + e.correo + ') y crea un NIP de 4 a 6 números.\n\nTienes ' + e.disponibles + ' créditos para emitir insignias y constancias verificables.';
+      copiar(texto, 'Mensaje de acceso copiado. Pégalo en WhatsApp o correo.');
+    }
+    function aTalento() {
+      const l = DATA.talentos;
+      $('p-main').innerHTML = cabecera('Talento', fmt(l.length) + ' personas con Passport') +
+        '<input class="inp" style="max-width: 360px" placeholder="Buscar nombre o WhatsApp" oninput="filtrarTabla(\'tl-body\', this.value)">' +
+        '<section class="tabla-box">' + (l.length ? '<div class="tabla-scroll"><table><thead><tr><th>Nombre</th><th>WhatsApp</th><th>Credenciales</th><th>Alta</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody id="tl-body">' +
+        l.map(t => '<tr data-q="' + esc((t.nombre + ' ' + t.id).toLowerCase()) + '"><td><b>' + esc(t.nombre || '—') + '</b></td><td>' + esc(t.id) + '</td><td>' + fmt(t.credenciales) + '</td><td class="xs">' + esc(t.alta) + '</td><td class="xs">' + esc(t.acceso || '—') + '</td>' +
+          '<td>' + (t.tieneNip ? '<button class="lnk" onclick="resetNip(\'' + esc(t.id) + '\', this)">Restablecer NIP</button>' : '<span class="xs muted">Sin NIP</span>') + '</td></tr>').join('') +
+        '</tbody></table></div>' : '<div class="vacio">Todavía nadie ha creado su Passport.</div>') + '</section>';
+    }
+    function filtrarTabla(id, q) {
+      q = String(q || '').toLowerCase().trim();
+      document.querySelectorAll('#' + id + ' tr').forEach(tr => tr.classList.toggle('hidden', !!q && tr.dataset.q.indexOf(q) < 0));
+    }
+    function aHistorial() {
+      const h = DATA.historial;
+      $('p-main').innerHTML = cabecera('Historial', 'Últimos 60 movimientos', '<button class="btn sec" onclick="call(\'adminPanel\').then(recargarAdmin).catch(()=>{})">Actualizar</button>') +
+        '<section class="tabla-box">' + (h.length ? '<div class="tabla-scroll"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Usuario</th><th>Detalle</th><th>Por</th></tr></thead><tbody>' +
+        h.map(x => '<tr><td class="xs" style="white-space: nowrap">' + esc(x.fecha) + '</td><td><b>' + esc(x.accion) + '</b></td><td class="small">' + esc(x.usuario) + '</td><td class="small muted">' + esc(x.detalle) + '</td><td class="xs">' + esc(x.por) + '</td></tr>').join('') +
+        '</tbody></table></div>' : '<div class="vacio">Sin movimientos todavía.</div>') + '</section>';
+    }
+
+    /* ===================== DOCUMENTOS EN LIENZO ===================== */
+    const AZUL = '#253786', CIAN = '#14B5E1', CIAN_D = '#0E7FA0', TINTA = '#121A3A', GRIS = '#59617D';
+    const ESTILOS_UI = {
+      Constancia: [['clasico', 'Clásico'], ['marco', 'Marco elegante'], ['moderno', 'Moderno'], ['ejecutivo', 'Ejecutivo'], ['minimal', 'Minimalista']],
+      Insignia: [['escudo', 'Escudo'], ['hexagono', 'Hexágono'], ['sello', 'Sello'], ['cinta', 'Escudo con cinta'], ['medalla', 'Medalla']]
+    };
+    const PALETAS = [
+      ['Azul SkillRoute', ['#253786', '#14B5E1', '#0E7FA0']], ['Esmeralda', ['#0A5A3A', '#2BB673', '#B8862B']],
+      ['Vino', ['#7A1E3A', '#D4A24C', '#5A1429']], ['Naranja', ['#B4410C', '#F59E0B', '#1F2937']],
+      ['Morado', ['#4C2A85', '#A66CFF', '#2D1B4E']], ['Grafito', ['#1F2937', '#9CA3AF', '#B8862B']]
+    ];
+    function rgb(hex) { const n = parseInt(String(hex || '#000000').slice(1), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+    function luminancia(hex) { const c = rgb(hex).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+    function contraste(hex) { return luminancia(hex) > 0.3 ? TINTA : '#FFFFFF'; }
+    function oscurecer(hex, k) { return 'rgb(' + rgb(hex).map(v => Math.round(v * (1 - k))).join(',') + ')'; }
+    function espaciado(ctx, px) { if ('letterSpacing' in ctx) ctx.letterSpacing = px + 'px'; }
+    function cargarImg(src) {
+      return new Promise((ok, mal) => { if (!src) { ok(null); return; } const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error('No se pudo cargar una imagen de la plantilla.')); i.src = src; });
+    }
+    async function fuentesListas() {
+      if (!document.fonts || !document.fonts.load) return;
+      try { await Promise.all(['400 40px Inter', '500 40px Inter', '600 40px Inter', '700 40px Inter', '700 40px "Space Grotesk"'].map(f => document.fonts.load(f))); } catch (e) {}
+    }
+    function ajustar(ctx, texto, peso, tam, min, maxW, fam) {
+      let s = tam;
+      for (;;) { ctx.font = peso + ' ' + s + 'px ' + fam; if (s <= min || ctx.measureText(texto).width <= maxW) return s; s -= 2; }
+    }
+    function lineas(ctx, texto, maxW) {
+      const palabras = String(texto).split(/\s+/).filter(Boolean), out = []; let l = '';
+      palabras.forEach(w => { const t = l ? l + ' ' + w : w; if (l && ctx.measureText(t).width > maxW) { out.push(l); l = w; } else l = t; });
+      if (l) out.push(l); return out;
+    }
+    function encajar(ctx, img, cx, cy, maxW, maxH, alinear) {
+      if (!img) return;
+      const k = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+      const x = alinear === 'izq' ? cx : alinear === 'der' ? cx - w : cx - w / 2;
+      ctx.drawImage(img, x, cy - h / 2, w, h);
+    }
+    function dibujarQR(ctx, texto, x, y, lado) {
+      const q = qrcode(0, 'M'); q.addData(texto); q.make();
+      const n = q.getModuleCount(), m = 2, cel = lado / (n + m * 2);
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x, y, lado, lado); ctx.fillStyle = '#000000';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+        if (q.isDark(r, c)) ctx.fillRect(Math.floor(x + (c + m) * cel), Math.floor(y + (r + m) * cel), Math.ceil(cel), Math.ceil(cel));
+    }
+    function parrafo(ctx, partes, maxW, tam) {
+      const fuente = b => (b ? 700 : 400) + ' ' + tam + 'px Inter', palabras = [];
+      partes.forEach(p => String(p.t).split(/\s+/).filter(Boolean).forEach(w => palabras.push({ w, b: !!p.b })));
+      ctx.font = fuente(false); const esp = ctx.measureText(' ').width;
+      const ren = []; let act = [], ancho = 0;
+      palabras.forEach(p => {
+        ctx.font = fuente(p.b); const a = ctx.measureText(p.w).width, h = act.length ? esp : 0;
+        if (act.length && ancho + h + a > maxW) { ren.push({ items: act, ancho }); act = []; ancho = 0; }
+        act.push({ w: p.w, b: p.b, a, h: act.length ? esp : 0 }); ancho += (act.length > 1 ? esp : 0) + a;
+      });
+      if (act.length) ren.push({ items: act, ancho });
+      return ren;
+    }
+    function textoConstancia(d) {
+      const ev = String(d.evento || 'curso').toLowerCase(), fem = /plática|conferencia/.test(ev);
+      const inicio = d.asistencia ? 'Por su asistencia ' + (fem ? 'a la' : 'al') : 'Por haber concluido ' + (fem ? 'la' : 'el');
+      const h = Number(d.horas);
+      return [{ t: inicio + ' ' + ev + ' ' }, { t: '«' + d.titulo + '»', b: true },
+              { t: (d.propia ? '' : ' en ' + d.institucion) + (h ? ', con una duración de ' + fmt(h) + (h === 1 ? ' hora.' : ' horas.') : '.') }];
+    }
+    async function dibujarDocumento(d, r) {
+      if (!window.qrcode || !window.jspdf) throw new Error('No se pudieron cargar las herramientas para crear el documento. Recarga la página.');
+      await fuentesListas();
+      const [fondo, logo, firma] = await Promise.all([cargarImg(d.propia ? r.fondo : ''), cargarImg(r.logo), cargarImg(r.firma)]);
+      const col = (d.colores && d.colores.length === 3 ? d.colores : PALETAS[0][1]);
+      const P = col[0], S2 = col[1], A = col[2];
+      const W = d.insignia ? 1200 : 3300, H = d.insignia ? 1200 : 2550;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d');
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      if (d.insignia) { dibujarInsignia(ctx, d, fondo, logo, P, S2, A); return cv; }
+
+      /* Constancia carta horizontal a 300 ppp */
+      const est = d.propia ? 'propia' : (ESTILOS_UI.Constancia.some(x => x[0] === d.estilo) ? d.estilo : 'clasico');
+      const cx = est === 'clasico' ? 1740 : 1650;
+      let pieLinea = 2370, pieTexto = 2440, lineaIni = 330, lineaFin = 3040;
+      const etiqueta = (y, color, tam, esp) => { ctx.fillStyle = color; ctx.font = '700 ' + tam + 'px Inter'; espaciado(ctx, esp); ctx.fillText('CONSTANCIA', cx + esp / 2, y); espaciado(ctx, 0); };
+      const logoInst = (x, y, w, h, al) => {
+        if (logo) encajar(ctx, logo, x, y, w, h, al);
+        else { ctx.fillStyle = P; ctx.textAlign = al === 'izq' ? 'left' : al === 'der' ? 'right' : 'center'; ajustar(ctx, d.institucion, 700, 72, 40, w * 1.6, '"Space Grotesk"'); ctx.fillText(d.institucion, x, y); ctx.textAlign = 'center'; }
+      };
+      if (fondo) ctx.drawImage(fondo, 0, 0, W, H);
+      else {
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+        if (est === 'clasico') {
+          ctx.fillStyle = P; ctx.fillRect(0, 0, 150, H); ctx.fillStyle = S2; ctx.fillRect(150, 0, 30, H);
+          logoInst(330, 330, 780, 280, 'izq');
+          etiqueta(730, A, 70, 22);
+        } else if (est === 'marco') {
+          ctx.strokeStyle = P; ctx.lineWidth = 24; ctx.strokeRect(80, 80, W - 160, H - 160);
+          ctx.strokeStyle = S2; ctx.lineWidth = 6; ctx.strokeRect(138, 138, W - 276, H - 276);
+          [[138, 138], [W - 138, 138], [138, H - 138], [W - 138, H - 138]].forEach(([x, y]) => {
+            ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillStyle = A; ctx.fillRect(-30, -30, 60, 60);
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-14, -14, 28, 28); ctx.restore();
+          });
+          logoInst(cx, 360, 900, 250);
+          etiqueta(730, A, 66, 20);
+          ctx.fillStyle = S2; ctx.fillRect(cx - 820, 727, 340, 6); ctx.fillRect(cx + 480, 727, 340, 6);
+          pieLinea = 2280; pieTexto = 2335; lineaIni = 400; lineaFin = 2900;
+        } else if (est === 'moderno') {
+          ctx.fillStyle = S2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1430, 0); ctx.lineTo(0, 1110); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = P; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1290, 0); ctx.lineTo(0, 1000); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = A; ctx.beginPath(); ctx.moveTo(W, H); ctx.lineTo(W, 2140); ctx.lineTo(2770, H); ctx.closePath(); ctx.fill();
+          logoInst(3040, 330, 780, 260, 'der');
+          etiqueta(730, A, 70, 22);
+          lineaFin = 2860;
+        } else if (est === 'ejecutivo') {
+          ctx.fillStyle = P; ctx.fillRect(0, 0, W, 470); ctx.fillStyle = S2; ctx.fillRect(0, 470, W, 22);
+          ctx.fillStyle = P; ctx.fillRect(0, H - 60, W, 60); ctx.fillStyle = S2; ctx.fillRect(0, H - 74, W, 14);
+          etiqueta(240, contraste(P), 92, 30);
+          logoInst(cx, 655, 900, 210);
+          pieLinea = 2340; pieTexto = 2405;
+        } else {
+          ctx.fillStyle = S2; ctx.fillRect(330, 200, 200, 14);
+          logoInst(330, 390, 720, 230, 'izq');
+          ctx.fillStyle = A; ctx.font = '600 60px Inter'; espaciado(ctx, 18); ctx.fillText('CONSTANCIA', cx + 9, 730); espaciado(ctx, 0);
+        }
+        ctx.fillStyle = GRIS; ctx.font = '400 50px Inter'; ctx.fillText('Se otorga a', cx, 850);
+        ctx.fillStyle = S2; ctx.fillRect(cx - 130, 1112, 260, 8);
+        ctx.strokeStyle = '#E1E5EF'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(lineaIni, pieLinea); ctx.lineTo(lineaFin, pieLinea); ctx.stroke();
+        ctx.fillStyle = GRIS; ctx.font = '400 30px Inter'; ctx.fillText('Emitida en SkillRoute · Verifica su autenticidad escaneando el código QR o con el folio', cx, pieTexto);
+      }
+      ctx.fillStyle = P; ajustar(ctx, d.nombre, 700, 130, 64, 2700, '"Space Grotesk"'); ctx.fillText(d.nombre, cx, 1010);
+      let tam = 54, ren;
+      for (;;) { ren = parrafo(ctx, textoConstancia(d), 2400, tam); if (ren.length <= 3 || tam <= 36) break; tam -= 2; }
+      const lh = tam * 1.55; ctx.textAlign = 'left';
+      ren.forEach((rr, i) => {
+        let x = cx - rr.ancho / 2; const y = 1250 + i * lh;
+        rr.items.forEach(p => { x += p.h; ctx.font = (p.b ? 700 : 400) + ' ' + tam + 'px Inter'; ctx.fillStyle = p.b ? TINTA : '#3F4868'; ctx.fillText(p.w, x, y); x += p.a; });
+      });
+      ctx.textAlign = 'center'; ctx.fillStyle = TINTA; ctx.font = '500 46px Inter'; ctx.fillText(d.fecha, cx, 1250 + ren.length * lh + 70);
+      if (d.firmante || firma) {
+        const fx = 1100;
+        if (firma) encajar(ctx, firma, fx, 1830, 640, 230);
+        ctx.strokeStyle = TINTA; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(fx - 330, 1965); ctx.lineTo(fx + 330, 1965); ctx.stroke();
+        if (d.firmante) { ctx.fillStyle = TINTA; ajustar(ctx, d.firmante, 700, 46, 30, 900, 'Inter'); ctx.fillText(d.firmante, fx, 2030); }
+        if (d.cargo) { ctx.fillStyle = GRIS; ajustar(ctx, d.cargo, 400, 38, 26, 900, 'Inter'); ctx.fillText(d.cargo, fx, 2092); }
+        if (!d.propia && logo) { ctx.fillStyle = GRIS; ajustar(ctx, d.institucion, 400, 34, 24, 900, 'Inter'); ctx.fillText(d.institucion, fx, 2148); }
+      }
+      if (/^https:/.test(d.verificar || '')) dibujarQR(ctx, d.verificar, 2580, 1700, 400);
+      ctx.fillStyle = A; ajustar(ctx, d.folio, 600, 36, 24, 620, 'Inter'); ctx.fillText(d.folio, 2780, 2150);
+      ctx.fillStyle = GRIS; ctx.font = '400 30px Inter'; ctx.fillText('Folio de verificación', 2780, 2210);
+      return cv;
+    }
+
+    /* ----- Insignias: 5 formas sobre lienzo de 1200 × 1200 con fondo transparente ----- */
+    function trazarForma(ctx, forma, k) {
+      ctx.save(); ctx.translate(600, 600); ctx.scale(k, k); ctx.translate(-600, -600);
+      ctx.beginPath();
+      if (forma === 'hexagono') {
+        const pts = []; for (let i = 0; i < 6; i++) { const t = (-90 + 60 * i) * Math.PI / 180; pts.push([600 + 570 * Math.cos(t), 600 + 570 * Math.sin(t)]); }
+        poligonoRedondo(ctx, pts, 70);
+      } else if (forma === 'sello') {
+        if (k < 1) ctx.arc(600, 600, 548, 0, Math.PI * 2);
+        else for (let i = 0; i <= 720; i++) { const t = i / 720 * Math.PI * 2, rr = 560 + 16 * Math.cos(32 * t); ctx[i ? 'lineTo' : 'moveTo'](600 + rr * Math.cos(t), 600 + rr * Math.sin(t)); }
+      } else if (forma === 'medalla') {
+        for (let i = 0; i <= 360; i++) { const t = i / 360 * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+          ctx[i ? 'lineTo' : 'moveTo'](600 + 565 * Math.sign(c) * Math.pow(Math.abs(c), 0.5), 600 + 565 * Math.sign(s) * Math.pow(Math.abs(s), 0.5)); }
+      } else if (forma === 'cinta') {
+        ctx.moveTo(160, 270); ctx.quadraticCurveTo(160, 90, 340, 90); ctx.lineTo(860, 90); ctx.quadraticCurveTo(1040, 90, 1040, 270);
+        ctx.lineTo(1040, 640); ctx.bezierCurveTo(1040, 900, 820, 1050, 600, 1140); ctx.bezierCurveTo(380, 1050, 160, 900, 160, 640);
+      } else {
+        ctx.moveTo(600, 60); ctx.bezierCurveTo(760, 135, 900, 150, 1045, 125); ctx.lineTo(1045, 620);
+        ctx.bezierCurveTo(1045, 880, 825, 1045, 600, 1140); ctx.bezierCurveTo(375, 1045, 155, 880, 155, 620);
+        ctx.lineTo(155, 125); ctx.bezierCurveTo(300, 150, 440, 135, 600, 60);
+      }
+      ctx.closePath(); ctx.restore();
+    }
+    function poligonoRedondo(ctx, pts, rad) {
+      const n = pts.length, a0 = pts[n - 1], b0 = pts[0];
+      ctx.moveTo((a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2);
+      for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; ctx.arcTo(a[0], a[1], b[0], b[1], rad); }
+    }
+    function cintaNivel(ctx, texto, cy, color) {
+      ctx.font = '700 32px Inter'; espaciado(ctx, 5);
+      const t = texto.toUpperCase(), w = Math.min(600, ctx.measureText(t).width + 120), h = 78, x0 = 600 - w / 2, x1 = 600 + w / 2;
+      ctx.fillStyle = color; ctx.beginPath();
+      ctx.moveTo(x0 - 34, cy - h / 2); ctx.lineTo(x1 + 34, cy - h / 2); ctx.lineTo(x1 + 8, cy); ctx.lineTo(x1 + 34, cy + h / 2);
+      ctx.lineTo(x0 - 34, cy + h / 2); ctx.lineTo(x0 - 8, cy); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = contraste(color); ajustar(ctx, t, 700, 32, 22, w - 60, 'Inter'); ctx.fillText(t, 602, cy + 1); espaciado(ctx, 0);
+    }
+    function dibujarInsignia(ctx, d, fondo, logo, P, S2, A) {
+      const forma = ESTILOS_UI.Insignia.some(x => x[0] === d.estilo) ? d.estilo : 'escudo';
+      const anchoTitulo = { escudo: 800, hexagono: 840, sello: 800, cinta: 900, medalla: 860 }[forma];
+      if (fondo) ctx.drawImage(fondo, 0, 0, 1200, 1200);
+      else {
+        trazarForma(ctx, forma, 1); ctx.fillStyle = P; ctx.fill();
+        trazarForma(ctx, forma, 0.93); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        trazarForma(ctx, forma, 0.895); ctx.strokeStyle = S2; ctx.lineWidth = 6; ctx.stroke();
+        if (logo) encajar(ctx, logo, 600, 245, 360, 140);
+        else { ctx.fillStyle = P; ajustar(ctx, d.institucion, 700, 42, 24, 520, '"Space Grotesk"'); ctx.fillText(d.institucion, 600, 245); }
+        ctx.fillStyle = A; ctx.font = '700 24px Inter'; espaciado(ctx, 6); ctx.fillText('INSIGNIA DIGITAL', 603, 360); espaciado(ctx, 0);
+        if (forma === 'cinta') {
+          const sombra = oscurecer(P, 0.35), pliegue = oscurecer(P, 0.6);
+          [[1, 0], [-1, 1200]].forEach(([sx, ox]) => {
+            const X = v => ox + sx * v;
+            ctx.fillStyle = sombra; ctx.beginPath(); ctx.moveTo(X(20), 450); ctx.lineTo(X(170), 450); ctx.lineTo(X(170), 690); ctx.lineTo(X(20), 690); ctx.lineTo(X(80), 570); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = pliegue; ctx.beginPath(); ctx.moveTo(X(100), 650); ctx.lineTo(X(170), 650); ctx.lineTo(X(170), 690); ctx.closePath(); ctx.fill();
+          });
+          ctx.fillStyle = P; ctx.fillRect(100, 410, 1000, 240);
+          ctx.fillStyle = S2; ctx.fillRect(100, 402, 1000, 8); ctx.fillRect(100, 650, 1000, 8);
+        } else {
+          ctx.save(); trazarForma(ctx, forma, 0.93); ctx.clip();
+          ctx.fillStyle = P; ctx.fillRect(0, 410, 1200, 240);
+          ctx.fillStyle = S2; ctx.fillRect(0, 402, 1200, 8); ctx.fillRect(0, 650, 1200, 8);
+          ctx.restore();
+        }
+      }
+      const titulo = fondo ? d.titulo : String(d.titulo).toUpperCase(), maxW = fondo ? 760 : anchoTitulo;
+      let s = fondo ? 66 : 72, ls;
+      for (;;) { ctx.font = '700 ' + s + 'px "Space Grotesk"'; ls = lineas(ctx, titulo, maxW);
+        if (s <= 30 || (ls.length <= 3 && ls.length * s * 1.06 <= (fondo ? 330 : 215) && ls.every(l => ctx.measureText(l).width <= maxW))) break; s -= 2; }
+      const lh = s * 1.06, y0 = (fondo ? 525 : 530) - (ls.length - 1) * lh / 2;
+      ctx.fillStyle = fondo ? P : contraste(P); ls.forEach((l, i) => ctx.fillText(l, 600, y0 + i * lh));
+      ctx.fillStyle = TINTA; ajustar(ctx, d.nombre, 700, 44, 26, 680, 'Inter'); ctx.fillText(d.nombre, 600, 735);
+      ctx.fillStyle = GRIS; ctx.font = '500 28px Inter'; ctx.fillText(d.fecha, 600, 790);
+      ctx.fillStyle = A; ajustar(ctx, d.folio, 600, 26, 18, 540, 'Inter'); ctx.fillText(d.folio, 600, 842);
+      if (d.nivel) cintaNivel(ctx, d.nivel, 940, S2);
+      else if (!fondo) {
+        ctx.font = '700 24px Inter'; espaciado(ctx, 4); const tw = ctx.measureText('VERIFICADA').width, x = 600 - tw / 2 + 24;
+        ctx.fillStyle = S2; ctx.beginPath(); ctx.arc(x - 34, 940, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = contraste(S2); ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(x - 43, 940); ctx.lineTo(x - 36, 948); ctx.lineTo(x - 24, 932); ctx.stroke();
+        ctx.fillStyle = P; ctx.textAlign = 'left'; ctx.fillText('VERIFICADA', x, 941); ctx.textAlign = 'center'; espaciado(ctx, 0);
+      }
+    }
+    async function archivoDocumento(d, r) {
+      const cv = await dibujarDocumento(d, r);
+      if (d.insignia) {
+        const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+        return { blob, base64: cv.toDataURL('image/png').split(',')[1] };
+      }
+      const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'in', format: 'letter', compress: true });
+      pdf.setProperties({ title: d.archivo.replace(/\.pdf$/, ''), author: d.institucion, subject: 'Credencial verificable SkillRoute · ' + d.folio });
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 11, 8.5);
+      return { blob: pdf.output('blob'), base64: pdf.output('datauristring').split(',').pop() };
+    }
+    /** Cartel para proyectar o imprimir el QR de una emisión. */
+    async function dibujarPoster(ev) {
+      if (!window.qrcode) throw new Error('No se pudo cargar el generador de QR. Recarga la página.');
+      await fuentesListas();
+      const logoSR = await cargarImg(MARCA && MARCA.logo);
+      const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 1600;
+      const ctx = cv.getContext('2d'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 1200, 1600);
+      ctx.fillStyle = AZUL; ctx.fillRect(0, 0, 1200, 24); ctx.fillStyle = CIAN; ctx.fillRect(0, 24, 1200, 10);
+      if (logoSR) encajar(ctx, logoSR, 600, 140, 420, 120);
+      ctx.fillStyle = TINTA; ctx.font = '600 40px Inter'; ctx.fillText('Escanea para recibir tu ' + ev.doc.toLowerCase(), 600, 290);
+      let s = 64, ls;
+      for (;;) { ctx.font = '700 ' + s + 'px "Space Grotesk"'; ls = lineas(ctx, ev.titulo, 1000); if (s <= 36 || ls.length <= 2) break; s -= 2; }
+      ctx.fillStyle = AZUL; ls.forEach((l, i) => ctx.fillText(l, 600, 390 + i * s * 1.1));
+      dibujarQR(ctx, ev.enlaceQR, 250, 540, 700);
+      ctx.fillStyle = GRIS; ctx.font = '500 34px Inter'; ctx.fillText(EXTRA.detalle ? EXTRA.detalle.institucion : '', 600, 1310);
+      ctx.fillStyle = TINTA; ctx.font = '400 30px Inter'; ctx.fillText('Entra con tu WhatsApp y la credencial queda en tu Passport.', 600, 1380);
+      ctx.fillStyle = CIAN_D; ctx.font = '700 30px Inter'; ctx.fillText('Código: ' + ev.codigo, 600, 1450);
+      ctx.fillStyle = AZUL; ctx.fillRect(0, 1566, 1200, 34);
+      return cv;
+    }
+
+    /* ===================== INICIO ===================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      if (MODO_ADMIN) {
+        $('lg-tabs').classList.add('hidden'); TAB = 'emisor';
+        $('lg-titulo').textContent = 'Administración'; $('lg-sub').textContent = 'Entra con el correo del administrador y tu NIP.';
+        $('lg-verificar').classList.add('hidden');
+      }
+      setTab(MODO_ADMIN ? 'emisor' : 'talento');
+      if (MODO_ADMIN) $('lg-explica').innerHTML = 'Panel del <b>administrador</b> de SkillRoute.';
+      ['lg-usuario', 'lg-nip', 'lg-nip2', 'lg-nombre'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') login(); }));
+      $('modal').addEventListener('click', e => { if (e.target === $('modal')) cerrarModal(); });
+      run('marca').then(m => {
+        MARCA = m;
+        $('lg-logo').src = m.logoBlanco;
+        document.querySelectorAll('.logo-sr').forEach(i => { i.src = m.logo; });
+        $('lg-verificar').href = m.verificar; $('lg-aviso').href = m.aviso;
+        document.querySelectorAll('.aviso-link').forEach(a => { a.href = m.aviso; });
+        if (!MODO_ADMIN) setTab(TAB);
+      }).catch(() => {});
+      if (RECLAMAR && !MODO_ADMIN) {
+        run('infoReclamo', RECLAMAR).then(info => {
+          const b = $('lg-reclamo');
+          if (!info.ok) { b.innerHTML = '<span>Este enlace no es válido. Revisa que lo hayas copiado completo.</span>'; b.classList.remove('hidden'); RECLAMAR = ''; return; }
+          b.innerHTML = ICO.escudo + '<span><b>' + esc(info.institucion) + '</b> te otorga ' + (info.doc === 'Insignia' ? 'la insignia' : 'la constancia') + ' <b>«' + esc(info.titulo) + '»</b>.<br>' +
+            (info.abierta ? 'Entra con tu WhatsApp (o crea tu Passport) para recibirla.' : 'Este QR ya no recibe reclamos.') + '</span>';
+          b.classList.remove('hidden');
+          if (!info.abierta) RECLAMAR = '';
+          setTab('talento');
+        }).catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
