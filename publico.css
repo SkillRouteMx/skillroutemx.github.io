@@ -1,0 +1,54 @@
+/* Estilos de passport.html y verificar.html (páginas públicas de SkillRoute) */
+body { margin: 0; background: #F4F6FB; font-family: Inter, Arial, sans-serif; color: #121A3A; -webkit-font-smoothing: antialiased; }
+a { color: #253786; }
+header { background: #fff; border-bottom: 1px solid #E1E5EF; }
+header div { max-width: 1060px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+header img { height: 40px; display: block; }
+header span { font-size: 13px; color: #59617D; }
+main { max-width: 1060px; margin: 0 auto; padding: 32px 24px 48px; display: flex; flex-direction: column; gap: 24px; }
+.card { background: #fff; border: 1px solid #E1E5EF; border-radius: 22px; overflow: hidden; padding-bottom: 28px; }
+.estado { display: flex; gap: 14px; align-items: center; padding: 18px 28px; }
+.estado h1 { margin: 0; font: 700 22px "Space Grotesk", sans-serif; }
+.estado p { margin: 2px 0 0; font-size: 14px; }
+.ico { width: 44px; height: 44px; flex: none; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; padding: 24px 28px 0; }
+.grid .ancho { grid-column: 1 / -1; }
+.dt { font-size: 12px; font-weight: 600; color: #59617D; letter-spacing: .04em; }
+.dd { margin-top: 4px; font-size: 16px; font-weight: 600; }
+.mono { font-family: ui-monospace, Menlo, monospace; }
+.huella { margin: 24px 28px 0; padding: 14px 16px; background: #F4F6FB; border-radius: 12px; font-size: 13px; color: #3F4868; }
+.btn { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; margin: 20px 0 0 28px; background: #253786; color: #fff; border-radius: 12px; font-weight: 600; text-decoration: none; }
+.buscar { display: flex; gap: 8px; flex-wrap: wrap; }
+.buscar input { height: 44px; padding: 0 14px; border: 1px solid #D5DAE6; border-radius: 12px; font: 15px Inter, sans-serif; flex: 1; min-width: 180px; }
+.buscar button { height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #253786; color: #fff; font: 600 14px Inter, sans-serif; cursor: pointer; }
+.pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.pasos div { background: #fff; border: 1px solid #E1E5EF; border-radius: 16px; padding: 20px; }
+.pasos b { font: 700 20px "Space Grotesk", sans-serif; color: #0E7FA0; }
+.pasos h3 { margin: 6px 0 4px; font-size: 15px; }
+.pasos p { margin: 0; font-size: 14px; color: #59617D; }
+.hero { background: #253786; color: #fff; border-radius: 22px; padding: 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+.hero h1 { margin: 0; font: 700 30px "Space Grotesk", sans-serif; }
+.hero p { margin: 6px 0 0; color: #D6DCF5; }
+.hero a { color: #8FDDF3; }
+.avatar { width: 88px; height: 88px; flex: none; border-radius: 50%; background: #fff; color: #253786; display: flex; align-items: center; justify-content: center; font: 700 30px "Space Grotesk", sans-serif; box-shadow: 0 0 0 4px #14B5E1; }
+.stats { display: flex; gap: 28px; margin-left: auto; }
+.stats b { display: block; font: 700 28px "Space Grotesk", sans-serif; }
+.stats span { font-size: 12px; color: #C3CBEE; }
+.creds { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+.cred { background: #fff; border: 1px solid #E1E5EF; border-radius: 18px; padding: 22px; text-decoration: none; color: #121A3A; display: flex; flex-direction: column; gap: 8px; }
+.cred:hover { border-color: #B9C2EA; }
+.cred h3 { margin: 6px 0 0; font-size: 16px; }
+.cred p { margin: 0; font-size: 13px; color: #59617D; }
+.cred .pie { padding-top: 10px; border-top: 1px solid #EEF0F6; }
+.cred .pie b { color: #0A6B45; }
+.cred .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.medalla { width: 64px; height: 64px; border-radius: 50%; background: #253786; box-shadow: 0 0 0 4px #fff, 0 0 0 7px #14B5E1; display: flex; align-items: center; justify-content: center; }
+.medalla img { width: 34px; }
+.mini { display: flex; }
+.mini img { display: block; }
+.mini.ins img { width: 104px; height: 104px; filter: drop-shadow(0 4px 8px rgba(18, 26, 58, .18)); }
+.mini.con img { width: 150px; height: auto; border: 1px solid #E1E5EF; border-radius: 8px; box-shadow: 0 4px 12px rgba(18, 26, 58, .12); }
+.chip { align-self: flex-start; padding: 3px 10px; border-radius: 99px; background: #EEF1F9; color: #253786; font-size: 12px; font-weight: 600; }
+.cargando { padding: 48px 24px; text-align: center; color: #59617D; font-size: 15px; }
+footer { text-align: center; font-size: 12px; color: #59617D; padding: 0 24px 32px; }
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .stats { margin-left: 0; } .hero { padding: 24px; } }

@@ -4,31 +4,79 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#253786">
-  <title>Credencial verificada | SkillRoute</title>
+  <title>Verificar credencial | SkillRoute</title>
   <meta name="description" content="Verifica en línea una insignia o constancia emitida en SkillRoute. Folio único y huella de integridad.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SkillRoute">
   <meta property="og:locale" content="es_MX">
   <meta property="og:title" content="Credencial verificada | SkillRoute">
   <meta property="og:description" content="Verifica en línea una insignia o constancia emitida en SkillRoute. Folio único y huella de integridad.">
-  <style>
-    html, body { margin: 0; padding: 0; height: 100%; background: #F4F6FB; overflow: hidden; }
-    iframe { display: block; border: 0; width: 100%; height: 100vh; height: 100dvh; }
-    #carga { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-             font: 500 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #59617D; }
-  </style>
+  <meta property="og:image" content="https://skillroutemx.github.io/img/og-skillroute.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="SkillRoute: credenciales digitales verificables">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="img/simbolo-blanco.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="publico.css">
 </head>
 <body>
-  <div id="carga">Verificando credencial…</div>
-  <iframe id="app" title="Verificar credencial" allow="clipboard-write"
-    onload="if (this.getAttribute('src')) document.getElementById('carga').style.display='none'"></iframe>
+  <header><div><a href="./"><img src="img/logo-skillroute.png" alt="SkillRoute"></a><span>Verificación de credenciales</span></div></header>
+  <main>
+    <form method="get" action="verificar.html" class="buscar">
+      <input name="folio" id="folio" placeholder="Escribe un folio" aria-label="Folio" autocomplete="off">
+      <button type="submit">Verificar</button>
+    </form>
+    <div class="card" id="resultado"><div class="cargando">Verificando credencial…</div></div>
+    <div class="pasos">
+      <div><b>01</b><h3>Escanea o escribe el folio</h3><p>Cada credencial trae un QR y un folio único.</p></div>
+      <div><b>02</b><h3>Compara los datos</h3><p>Titular, emisor y fecha deben coincidir con el documento.</p></div>
+      <div><b>03</b><h3>Listo, sin llamadas</h3><p>La validación es inmediata y gratuita.</p></div>
+    </div>
+  </main>
+  <footer>SkillRoute · Credenciales digitales verificables · <a target="_blank" rel="noopener" href="https://sites.google.com/view/stratbiz/aviso-de-privacidad">Aviso de privacidad</a></footer>
   <script>
-    (function () {
-      var EXEC = 'https://script.google.com/macros/s/AKfycbyi33dTUicHE6pEQZJ-yorg7EP3kFYN9UZG02ZLdZaj7bsF-UQWaD300eqpyT6QHFmnnQ/exec';
-      var p = new URLSearchParams(location.search);
-      var folio = (p.get('folio') || p.get('verificar') || '').slice(0, 40);
-      document.getElementById('app').src = EXEC + '?verificar=' + encodeURIComponent(folio);
-    })();
+    /* La página se dibuja aquí con datos de Apps Script (sin iframe): así no falla con varias cuentas de Google abiertas. */
+    const EXEC = 'https://script.google.com/macros/s/AKfycbyi33dTUicHE6pEQZJ-yorg7EP3kFYN9UZG02ZLdZaj7bsF-UQWaD300eqpyT6QHFmnnQ/exec';
+    const q = new URLSearchParams(location.search);
+    const FOLIO = (q.get('folio') || q.get('verificar') || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 40);
+    const caja = document.getElementById('resultado');
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function estado(color, fondo, titulo, texto) {
+      const ico = color === '#0A6B45' ? '✓' : color === '#253786' ? '?' : '!';
+      return '<div class="estado" style="background: ' + fondo + '; color: ' + color + '"><div class="ico" style="background: ' + color + '">' + ico + '</div>' +
+        '<div><h1>' + titulo + '</h1><p>' + texto + '</p></div></div>';
+    }
+    function dato(t, v, ancho) { return '<div' + (ancho ? ' class="ancho"' : '') + '><div class="dt">' + t + '</div><div class="dd">' + v + '</div></div>'; }
+    function pintar(html, sinPie) { caja.innerHTML = html; caja.style.paddingBottom = sinPie ? '0' : ''; }
+
+    async function iniciar() {
+      if (!FOLIO) { pintar(estado('#253786', '#EEF1F9', 'Verifica una credencial', 'Escribe el folio que aparece en la insignia o constancia.'), true); return; }
+      document.getElementById('folio').value = FOLIO;
+      let v;
+      try {
+        const r = await fetch(EXEC + '?api=verificar&folio=' + encodeURIComponent(FOLIO));
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        v = await r.json();
+      } catch (e) { v = null; }
+      if (!v || !v.ok) { pintar(estado('#B54708', '#FFFAEB', 'No pudimos verificar en este momento', 'Revisa tu conexión y vuelve a intentarlo en unos minutos.'), true); return; }
+      if (v.estado === 'noEncontrada') { pintar(estado('#B42318', '#FEF3F2', 'No encontramos esta credencial', 'Revisa el folio: ' + esc(v.folio) + '. Si lo copiaste de un documento, compara letra por letra.'), true); return; }
+      const cabeza = v.estado === 'revocada' ? estado('#B42318', '#FEF3F2', 'Credencial revocada', 'El emisor la revocó' + (v.motivo ? ': ' + esc(v.motivo) : '.') + ' Ya no es válida.')
+        : v.estado === 'alterada' ? estado('#B54708', '#FFFAEB', 'Los datos no coinciden con el registro original', 'Esta credencial fue modificada después de emitirse. Pide al emisor que la revise.')
+        : estado('#0A6B45', '#E8F5EE', 'Credencial auténtica y vigente', 'Emitida en SkillRoute. No ha sido modificada ni revocada.');
+      document.title = (v.estado === 'valida' ? 'Credencial verificada' : 'Verificar credencial') + ' · ' + v.folio + ' | SkillRoute';
+      pintar(cabeza + '<div class="grid">' +
+        dato('TITULAR', esc(v.titular), true) + dato('CREDENCIAL', esc(v.titulo), true) +
+        dato('DOCUMENTO', esc(v.doc + ' · ' + v.evento + (v.horas ? ' · ' + v.horas + ' h' : ''))) + dato('ESTADO', v.estado === 'revocada' ? 'Revocada' : 'Vigente') +
+        dato('EMISOR', esc(v.institucion), true) + dato('FECHA', esc(v.fecha)) + dato('FOLIO', '<span class="mono">' + esc(v.folio) + '</span>') +
+        (v.descripcion ? dato('DESCRIPCIÓN', esc(v.descripcion), true) : '') + '</div>' +
+        '<div class="huella"><b>Huella de integridad</b> · <span class="mono">' + esc(v.huella) + '</span></div>' +
+        (v.passport ? '<a class="btn" href="' + esc(v.passport) + '">Ver Passport del titular</a>' : ''));
+    }
+    iniciar();
   </script>
 </body>
 </html>
